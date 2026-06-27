@@ -17,6 +17,7 @@
     "@editorjs/paragraph": "^2.11.7",
     "@editorjs/quote": "^2.7.6",
     "@editorjs/table": "^2.4.5",
+    "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.93.3",
     "lucide-react": "^0.563.0",
     "next": "16.1.6",

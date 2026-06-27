@@ -1,15 +1,15 @@
 /**
  * Obscura Encryption Module
- * 
+ *
  * Implements zero-knowledge encryption using Web Crypto API.
  * All encryption happens client-side only.
- * 
+ *
  * Key Hierarchy:
  * password → PDK (PBKDF2) → decrypts master key → master key encrypts notes
  */
 
 // Constants for cryptographic operations
-const PBKDF2_ITERATIONS = 100000;
+const PBKDF2_ITERATIONS = 600000;
 const SALT_LENGTH = 16;
 const IV_LENGTH = 12;
 const MASTER_KEY_LENGTH = 32; // 256 bits
@@ -19,7 +19,7 @@ const MASTER_KEY_LENGTH = 32; // 256 bits
  */
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
-  let binary = '';
+  let binary = "";
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
@@ -58,7 +58,7 @@ export function generateMasterKey(): Uint8Array {
  */
 export async function deriveKeyFromPassword(
   password: string,
-  salt: string
+  salt: string,
 ): Promise<CryptoKey> {
   const encoder = new TextEncoder();
   const passwordBuffer = encoder.encode(password);
@@ -66,25 +66,25 @@ export async function deriveKeyFromPassword(
 
   // Import password as key material
   const keyMaterial = await crypto.subtle.importKey(
-    'raw',
+    "raw",
     passwordBuffer,
-    'PBKDF2',
+    "PBKDF2",
     false,
-    ['deriveBits', 'deriveKey']
+    ["deriveBits", "deriveKey"],
   );
 
   // Derive the password-derived key (PDK)
   const derivedKey = await crypto.subtle.deriveKey(
     {
-      name: 'PBKDF2',
+      name: "PBKDF2",
       salt: saltBuffer,
       iterations: PBKDF2_ITERATIONS,
-      hash: 'SHA-256',
+      hash: "SHA-256",
     },
     keyMaterial,
-    { name: 'AES-GCM', length: 256 },
+    { name: "AES-GCM", length: 256 },
     false,
-    ['encrypt', 'decrypt']
+    ["encrypt", "decrypt"],
   );
 
   return derivedKey;
@@ -95,14 +95,14 @@ export async function deriveKeyFromPassword(
  */
 export async function encryptMasterKey(
   masterKey: Uint8Array,
-  pdk: CryptoKey
+  pdk: CryptoKey,
 ): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
-  
+
   const encryptedKey = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
+    { name: "AES-GCM", iv },
     pdk,
-    masterKey.buffer as ArrayBuffer
+    masterKey.buffer as ArrayBuffer,
   );
 
   // Combine IV and encrypted data
@@ -118,18 +118,18 @@ export async function encryptMasterKey(
  */
 export async function decryptMasterKey(
   encryptedMasterKey: string,
-  pdk: CryptoKey
+  pdk: CryptoKey,
 ): Promise<Uint8Array> {
   const combined = new Uint8Array(base64ToArrayBuffer(encryptedMasterKey));
-  
+
   // Extract IV and encrypted data
   const iv = combined.slice(0, IV_LENGTH);
   const encryptedData = combined.slice(IV_LENGTH);
 
   const decryptedKey = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv },
+    { name: "AES-GCM", iv },
     pdk,
-    encryptedData
+    encryptedData,
   );
 
   return new Uint8Array(decryptedKey);
@@ -138,13 +138,15 @@ export async function decryptMasterKey(
 /**
  * Import raw master key bytes as a CryptoKey for encryption/decryption
  */
-export async function importMasterKey(masterKeyBytes: Uint8Array): Promise<CryptoKey> {
+export async function importMasterKey(
+  masterKeyBytes: Uint8Array,
+): Promise<CryptoKey> {
   return crypto.subtle.importKey(
-    'raw',
+    "raw",
     masterKeyBytes.buffer as ArrayBuffer,
-    { name: 'AES-GCM', length: 256 },
+    { name: "AES-GCM", length: 256 },
     false,
-    ['encrypt', 'decrypt']
+    ["encrypt", "decrypt"],
   );
 }
 
@@ -153,16 +155,16 @@ export async function importMasterKey(masterKeyBytes: Uint8Array): Promise<Crypt
  */
 export async function encryptNote(
   content: string,
-  masterKey: CryptoKey
+  masterKey: CryptoKey,
 ): Promise<string> {
   const encoder = new TextEncoder();
   const contentBuffer = encoder.encode(content);
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
 
   const encryptedContent = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
+    { name: "AES-GCM", iv },
     masterKey,
-    contentBuffer
+    contentBuffer,
   );
 
   // Combine IV and encrypted data
@@ -178,18 +180,18 @@ export async function encryptNote(
  */
 export async function decryptNote(
   encryptedContent: string,
-  masterKey: CryptoKey
+  masterKey: CryptoKey,
 ): Promise<string> {
   const combined = new Uint8Array(base64ToArrayBuffer(encryptedContent));
-  
+
   // Extract IV and encrypted data
   const iv = combined.slice(0, IV_LENGTH);
   const encryptedData = combined.slice(IV_LENGTH);
 
   const decryptedContent = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv },
+    { name: "AES-GCM", iv },
     masterKey,
-    encryptedData
+    encryptedData,
   );
 
   const decoder = new TextDecoder();
@@ -201,7 +203,7 @@ export async function decryptNote(
  * Returns the encrypted master key and salt to store in database
  */
 export async function generateEncryptionKeysForSignup(
-  password: string
+  password: string,
 ): Promise<{
   encryptedMasterKey: string;
   salt: string;
@@ -209,13 +211,13 @@ export async function generateEncryptionKeysForSignup(
 }> {
   // Generate random salt
   const salt = generateSalt();
-  
+
   // Generate random master key
   const masterKeyBytes = generateMasterKey();
-  
+
   // Derive password-derived key from password
   const pdk = await deriveKeyFromPassword(password, salt);
-  
+
   // Encrypt master key with PDK
   const encryptedMasterKey = await encryptMasterKey(masterKeyBytes, pdk);
 
@@ -232,11 +234,11 @@ export async function generateEncryptionKeysForSignup(
 export async function decryptMasterKeyOnLogin(
   password: string,
   encryptedMasterKey: string,
-  salt: string
+  salt: string,
 ): Promise<Uint8Array> {
   // Derive PDK from password
   const pdk = await deriveKeyFromPassword(password, salt);
-  
+
   // Decrypt master key
   const masterKeyBytes = await decryptMasterKey(encryptedMasterKey, pdk);
 

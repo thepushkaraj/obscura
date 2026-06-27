@@ -9,13 +9,22 @@ import {
   importMasterKey,
 } from './crypto';
 
+type AuthStage =
+  | 'loading'           // Initial load
+  | 'unauthenticated'   // No session
+  | 'needs_setup'       // Authenticated via Google but no encryption keys yet
+  | 'needs_unlock'      // Authenticated, has encryption keys, needs password to decrypt
+  | 'ready';            // Fully authenticated with master key in memory
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   masterKey: CryptoKey | null;
   isLoading: boolean;
-  signUp: (email: string, password: string) => Promise<{ error: AuthError | Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: AuthError | Error | null }>;
+  stage: AuthStage;
+  signInWithGoogle: () => Promise<{ error: AuthError | Error | null }>;
+  setupEncryption: (password: string) => Promise<{ error: Error | null }>;
+  unlockVault: (password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
 }
@@ -26,141 +35,136 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [masterKey, setMasterKey] = useState<CryptoKey | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [stage, setStage] = useState<AuthStage>('loading');
+
+  // Check if user has an encryption profile
+  const checkEncryptionProfile = useCallback(async (userId: string): Promise<boolean> => {
+    const { data, error } = await supabase
+      .from('users_profile')
+      .select('id')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      return false;
+    }
+    return true;
+  }, []);
 
   // Initialize auth state
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      setIsLoading(false);
+
+      if (session?.user) {
+        const hasProfile = await checkEncryptionProfile(session.user.id);
+        setStage(hasProfile ? 'needs_unlock' : 'needs_setup');
+      } else {
+        setStage('unauthenticated');
+      }
     });
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        
-        // Clear master key on sign out
+
         if (event === 'SIGNED_OUT') {
           setMasterKey(null);
+          setStage('unauthenticated');
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          const hasProfile = await checkEncryptionProfile(session.user.id);
+          setStage(hasProfile ? 'needs_unlock' : 'needs_setup');
         }
       }
     );
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [checkEncryptionProfile]);
 
   /**
-   * Sign up with email and password
-   * Generates encryption keys and stores encrypted master key
+   * Sign in with Google OAuth
+   * After redirect, user will need to enter encryption password
    */
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signInWithGoogle = useCallback(async () => {
     try {
-      setIsLoading(true);
-
-      // Sign up with Supabase Auth first
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
       });
 
       if (error) {
-        console.error('Supabase signup error:', error);
         return { error };
       }
-
-      if (!data.user) {
-        return { error: new Error('Failed to create user') };
-      }
-
-      console.log('User created:', data.user.id);
-
-      // Generate encryption keys client-side
-      const { encryptedMasterKey, salt, masterKeyBytes } = 
-        await generateEncryptionKeysForSignup(password);
-
-      console.log('Encryption keys generated, storing profile...');
-
-      // Store encrypted master key in users_profile using RPC function
-      // This bypasses RLS issues during signup
-      const { error: profileError } = await supabase.rpc('create_user_profile', {
-        user_id: data.user.id,
-        encrypted_key: encryptedMasterKey,
-        user_salt: salt,
-      });
-
-      if (profileError) {
-        console.error('Profile creation error:', profileError);
-        // Attempt to clean up auth user if profile creation fails
-        await supabase.auth.signOut();
-        return { error: new Error(`Failed to create profile: ${profileError.message}. Please contact support.`) };
-      }
-
-      console.log('Profile created successfully');
-
-      // Import master key for immediate use
-      const importedKey = await importMasterKey(masterKeyBytes);
-      setMasterKey(importedKey);
 
       return { error: null };
     } catch (err) {
       return { error: err as Error };
-    } finally {
-      setIsLoading(false);
     }
   }, []);
 
   /**
-   * Sign in with email and password
-   * Decrypts master key and stores in memory
+   * Set up encryption for first-time users
+   * Creates encryption keys from the provided password
    */
-  const signIn = useCallback(async (email: string, password: string) => {
+  const setupEncryption = useCallback(async (password: string) => {
     try {
-      setIsLoading(true);
-
-      // Sign in with Supabase Auth
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        console.error('Supabase auth error:', error);
-        return { error };
+      if (!user) {
+        return { error: new Error('No authenticated user') };
       }
 
-      if (!data.user) {
-        return { error: new Error('Failed to sign in') };
+      const { encryptedMasterKey, salt, masterKeyBytes } =
+        await generateEncryptionKeysForSignup(password);
+
+      const { error: profileError } = await supabase
+        .from('users_profile')
+        .insert({
+          id: user.id,
+          encrypted_master_key: encryptedMasterKey,
+          salt: salt,
+        });
+
+      if (profileError) {
+        console.error('Profile creation error:', profileError);
+        return { error: new Error(`Failed to create encryption profile: ${profileError.message}`) };
       }
 
-      console.log('User authenticated:', data.user.id);
+      const importedKey = await importMasterKey(masterKeyBytes);
+      masterKeyBytes.fill(0); // Zero out raw key material from memory
+      setMasterKey(importedKey);
+      setStage('ready');
 
-      // Fetch user profile with encryption metadata
+      return { error: null };
+    } catch (err) {
+      return { error: err as Error };
+    }
+  }, [user]);
+
+  /**
+   * Unlock vault with encryption password
+   * Decrypts the master key for returning users
+   */
+  const unlockVault = useCallback(async (password: string) => {
+    try {
+      if (!user) {
+        return { error: new Error('No authenticated user') };
+      }
+
       const { data: profile, error: profileError } = await supabase
         .from('users_profile')
         .select('encrypted_master_key, salt')
-        .eq('id', data.user.id)
+        .eq('id', user.id)
         .single();
 
-      if (profileError) {
-        console.error('Profile fetch error:', profileError);
-        await supabase.auth.signOut();
-        return { error: new Error(`Failed to fetch encryption keys: ${profileError.message}`) };
-      }
-
-      if (!profile) {
-        console.error('No profile found for user');
-        await supabase.auth.signOut();
-        return { error: new Error('No encryption profile found. Please sign up again.') };
+      if (profileError || !profile) {
+        return { error: new Error('Failed to fetch encryption keys') };
       }
 
       const userProfile = profile as UserProfile;
-      console.log('Profile found, decrypting master key...');
 
-      // Decrypt master key client-side
       try {
         const masterKeyBytes = await decryptMasterKeyOnLogin(
           password,
@@ -168,30 +172,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           userProfile.salt
         );
 
-        // Import master key for use
         const importedKey = await importMasterKey(masterKeyBytes);
+        masterKeyBytes.fill(0);
         setMasterKey(importedKey);
-        console.log('Master key decrypted and imported successfully');
-      } catch (decryptError) {
-        console.error('Decryption error:', decryptError);
-        await supabase.auth.signOut();
-        return { error: new Error('Failed to decrypt master key. Invalid password?') };
+        setStage('ready');
+      } catch {
+        return { error: new Error('Incorrect encryption password') };
       }
 
       return { error: null };
     } catch (err) {
-      console.error('Sign in error:', err);
       return { error: err as Error };
-    } finally {
-      setIsLoading(false);
     }
-  }, []);
+  }, [user]);
 
   /**
    * Sign out and clear master key from memory
    */
   const signOut = useCallback(async () => {
     setMasterKey(null);
+    setStage('unauthenticated');
     await supabase.auth.signOut();
   }, []);
 
@@ -199,11 +199,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     session,
     masterKey,
-    isLoading,
-    signUp,
-    signIn,
+    isLoading: stage === 'loading',
+    stage,
+    signInWithGoogle,
+    setupEncryption,
+    unlockVault,
     signOut,
-    isAuthenticated: !!user && !!masterKey,
+    isAuthenticated: !!user && !!masterKey && stage === 'ready',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

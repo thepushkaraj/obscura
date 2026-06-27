@@ -3,65 +3,87 @@
 import { useState } from 'react';
 import {
   AlertCircle,
-  CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Loader2,
   Lock,
-  Mail,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-
-type AuthMode = 'signin' | 'signup';
 
 interface AuthFormProps {
   onSuccess?: () => void;
 }
 
+function GoogleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l2.85-2.22.81-.62z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
 export default function AuthForm({ onSuccess }: AuthFormProps) {
-  const [mode, setMode] = useState<AuthMode>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [encryptionPassword, setEncryptionPassword] = useState('');
+  const [confirmEncryptionPassword, setConfirmEncryptionPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [signupSuccess, setSignupSuccess] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const { signIn, signUp } = useAuth();
+  const { signInWithGoogle, setupEncryption, unlockVault, stage } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Handle Google Sign-In
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setGoogleLoading(true);
+    const { error } = await signInWithGoogle();
+    if (error) {
+      setError(error.message);
+      setGoogleLoading(false);
+    }
+  };
+
+  // Handle encryption password setup (first-time users)
+  const handleSetupEncryption = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
 
     try {
-      if (mode === 'signup') {
-        if (password !== confirmPassword) {
-          setError('Passwords do not match');
-          setIsSubmitting(false);
-          return;
-        }
+      if (encryptionPassword.length < 8) {
+        setError('Password must be at least 8 characters');
+        setIsSubmitting(false);
+        return;
+      }
 
-        if (password.length < 8) {
-          setError('Password must be at least 8 characters');
-          setIsSubmitting(false);
-          return;
-        }
+      if (encryptionPassword !== confirmEncryptionPassword) {
+        setError('Passwords do not match');
+        setIsSubmitting(false);
+        return;
+      }
 
-        const { error } = await signUp(email, password);
-        if (error) {
-          setError(error.message);
-        } else {
-          setSignupSuccess(true);
-        }
+      const { error } = await setupEncryption(encryptionPassword);
+      if (error) {
+        setError(error.message);
       } else {
-        const { error } = await signIn(email, password);
-        if (error) {
-          setError(error.message);
-        } else {
-          onSuccess?.();
-        }
+        onSuccess?.();
       }
     } catch {
       setError('An unexpected error occurred');
@@ -70,222 +92,249 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
     }
   };
 
-  const toggleMode = () => {
-    setMode(mode === 'signin' ? 'signup' : 'signin');
+  // Handle vault unlock (returning users)
+  const handleUnlockVault = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
-    setSignupSuccess(false);
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await unlockVault(encryptionPassword);
+      if (error) {
+        setError(error.message);
+      } else {
+        onSuccess?.();
+      }
+    } catch {
+      setError('An unexpected error occurred');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  if (signupSuccess) {
+  // ── Step 2a: Create Encryption Password (first-time) ──
+  if (stage === 'needs_setup') {
     return (
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-8">
+      <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
         <div className="text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
-            <CheckCircle2 className="h-8 w-8 text-emerald-700" />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <KeyRound className="h-6 w-6" />
           </div>
-          <h2 className="mb-2 text-2xl font-semibold text-stone-900">
-            Check your email
-          </h2>
-          <p className="mb-6 text-stone-700">
-            We&apos;ve sent a confirmation link to <strong>{email}</strong>.
-            Please verify your email to continue.
+          <h1 className="text-xl font-semibold text-stone-900">
+            Create Encryption Password
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            This password protects your notes — it&apos;s not your Google password.
           </p>
-          <p className="mb-5 text-sm text-stone-600">
-            Your encryption keys have been generated and securely stored.
-          </p>
-          <button
-            onClick={() => {
-              setMode('signin');
-              setSignupSuccess(false);
-            }}
-            className="inline-flex items-center rounded-full border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
-          >
-            Back to sign in
-          </button>
         </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="mx-auto w-full max-w-md rounded-[1.7rem] border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
-      <div className="text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-900 text-white">
-          <Lock className="h-7 w-7" />
-        </div>
-        <h1 className="text-2xl font-semibold text-stone-900">Obscura</h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Zero-knowledge encrypted notes
-        </p>
-      </div>
-
-      <div className="mt-7 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 text-sm">
-        <button
-          type="button"
-          onClick={() => {
-            setMode('signin');
-            setError(null);
-          }}
-          className={`rounded-lg px-3 py-2 font-semibold transition-colors ${
-            mode === 'signin'
-              ? 'bg-white text-stone-900 shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          Sign in
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode('signup');
-            setError(null);
-          }}
-          className={`rounded-lg px-3 py-2 font-semibold transition-colors ${
-            mode === 'signup'
-              ? 'bg-white text-stone-900 shadow-sm'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          Create account
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <h2 className="text-center text-xl font-semibold text-stone-900">
-          {mode === 'signin' ? 'Welcome back' : 'Create your secure vault'}
-        </h2>
-
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-1.5 block text-sm font-medium text-stone-700"
-          >
-            Email
-          </label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-              className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
-            />
+        <form onSubmit={handleSetupEncryption} className="mt-6 space-y-4">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <div className="flex gap-3">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <p className="text-sm text-amber-900">
+                If you forget this password, your notes <strong>cannot be recovered</strong>.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-1.5 block text-sm font-medium text-stone-700"
-          >
-            Password
-          </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-            <input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="********"
-              required
-              minLength={8}
-              className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 pr-12 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 transition-colors hover:text-stone-600"
-            >
-              {showPassword ? (
-                <EyeOff className="h-5 w-5" />
-              ) : (
-                <Eye className="h-5 w-5" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {mode === 'signup' && (
           <div>
-            <label
-              htmlFor="confirmPassword"
-              className="mb-1.5 block text-sm font-medium text-stone-700"
-            >
+            <label htmlFor="encryptionPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
+              Encryption Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <input
+                id="encryptionPassword"
+                type={showPassword ? 'text' : 'password'}
+                value={encryptionPassword}
+                onChange={(e) => setEncryptionPassword(e.target.value)}
+                placeholder="Min 8 characters"
+                required
+                minLength={8}
+                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 pr-12 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="confirmEncryptionPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
               Confirm Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
               <input
-                id="confirmPassword"
+                id="confirmEncryptionPassword"
                 type={showPassword ? 'text' : 'password'}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="********"
+                value={confirmEncryptionPassword}
+                onChange={(e) => setConfirmEncryptionPassword(e.target.value)}
+                placeholder="Re-enter password"
                 required
                 minLength={8}
                 className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
               />
             </div>
           </div>
-        )}
 
-        {mode === 'signup' && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="flex gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-              <div className="text-sm text-amber-900">
-                <p className="mb-1 font-medium">Important: Save your password</p>
-                <p>
-                  Your password encrypts your notes. If you forget it, your data
-                  cannot be recovered. We never store your password or encryption
-                  keys.
-                </p>
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+              <div className="flex gap-3">
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                <p className="text-sm text-red-800">{error}</p>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-            <div className="flex gap-3">
-              <AlertCircle className="h-5 w-5 shrink-0 text-red-600" />
-              <p className="text-sm text-red-800">{error}</p>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Setting up...
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="h-4 w-4" />
+                Create Vault
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  // ── Step 2b: Unlock Vault (returning user) ──
+  if (stage === 'needs_unlock') {
+    return (
+      <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-900 text-white">
+            <Lock className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-semibold text-stone-900">
+            Unlock Your Vault
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            Enter your encryption password to decrypt your notes
+          </p>
+        </div>
+
+        <form onSubmit={handleUnlockVault} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="unlockPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
+              Encryption Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <input
+                id="unlockPassword"
+                type={showPassword ? 'text' : 'password'}
+                value={encryptionPassword}
+                onChange={(e) => setEncryptionPassword(e.target.value)}
+                placeholder="Enter your encryption password"
+                required
+                autoFocus
+                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 pr-12 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
-        )}
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-stone-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              {mode === 'signup' ? 'Creating account...' : 'Signing in...'}
-            </>
-          ) : (
-            <>{mode === 'signin' ? 'Sign In' : 'Create Account'}</>
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+              <div className="flex gap-3">
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                <p className="text-sm text-red-800">{error}</p>
+              </div>
+            </div>
           )}
-        </button>
 
-        <p className="text-center text-sm text-stone-600">
-          {mode === 'signin'
-            ? "Don't have an account? "
-            : 'Already have an account? '}
           <button
-            type="button"
-            onClick={toggleMode}
-            className="font-semibold text-amber-700 transition-colors hover:text-amber-800"
+            type="submit"
+            disabled={isSubmitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {mode === 'signin' ? 'Sign up' : 'Sign in'}
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Decrypting...
+              </>
+            ) : (
+              'Unlock'
+            )}
           </button>
+
+          <p className="text-center text-xs text-stone-400">
+            Your password never leaves your device
+          </p>
+        </form>
+      </div>
+    );
+  }
+
+  // ── Step 1: Google Sign-In ──
+  return (
+    <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
+      <div className="text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-900 text-white">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h1 className="text-xl font-semibold text-stone-900">Obscura</h1>
+        <p className="mt-1 text-sm text-stone-500">
+          Zero-knowledge encrypted notes
         </p>
-      </form>
+      </div>
+
+      <div className="mt-7">
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 font-medium text-stone-700 transition-colors hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-300 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {googleLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <GoogleIcon className="h-5 w-5" />
+          )}
+          Continue with Google
+        </button>
+      </div>
+
+      {error && (
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+          <div className="flex gap-3">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+            <p className="text-sm text-red-800">{error}</p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 flex items-center justify-center gap-4 text-xs text-stone-400">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          End-to-end encrypted
+        </span>
+        <span className="h-3 w-px bg-stone-200" />
+        <span>AES-256-GCM</span>
+      </div>
     </div>
   );
 }

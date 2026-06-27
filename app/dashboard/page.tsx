@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import {
+  AlertCircle,
   Check,
   Clock3,
   FileText,
@@ -69,6 +70,15 @@ export default function Dashboard() {
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [pendingChanges, setPendingChanges] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string, type: 'error' | 'success') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, type });
+    toastTimerRef.current = setTimeout(() => setToast(null), 4000);
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -97,6 +107,7 @@ export default function Dashboard() {
         if (decryptedNotes.length > 0) {
           setActiveNoteId(decryptedNotes[0].id);
           setActiveNoteContent(decryptedNotes[0].content);
+          setLastSaved(new Date(decryptedNotes[0].updated_at));
         }
       } catch (error) {
         console.error('Failed to load notes:', error);
@@ -157,10 +168,43 @@ export default function Dashboard() {
       setPendingChanges(false);
     } catch (error) {
       console.error('Failed to save note:', error);
+      showToast('Failed to save. Please try again.', 'error');
     } finally {
       setIsSaving(false);
     }
   };
+
+  // Autosave: 2 seconds after the last content change
+  useEffect(() => {
+    if (!pendingChanges || !activeNoteId || !masterKey || !activeNoteContent) return;
+    const timer = setTimeout(async () => {
+      try {
+        setIsSaving(true);
+        await updateNote(activeNoteId, activeNoteContent, masterKey);
+        setNotes((prev) =>
+          prev.map((note) =>
+            note.id === activeNoteId ? { ...note, updatedAt: new Date() } : note,
+          ),
+        );
+        setLastSaved(new Date());
+        setPendingChanges(false);
+      } catch {
+        // Autosave failure is silent; the user can still save manually
+      } finally {
+        setIsSaving(false);
+      }
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [activeNoteContent, pendingChanges, activeNoteId, masterKey]);
+
+  // Warn before closing the tab with unsaved changes
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (pendingChanges) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [pendingChanges]);
 
   const handleNewNote = async () => {
     if (!masterKey || !user) return;
@@ -202,6 +246,7 @@ export default function Dashboard() {
       setMobileSidebarOpen(false);
     } catch (error) {
       console.error('Failed to create note:', error);
+      showToast('Failed to create note. Please try again.', 'error');
     }
   };
 
@@ -219,11 +264,13 @@ export default function Dashboard() {
       if (selectedNote) {
         setActiveNoteId(selectedNote.id);
         setActiveNoteContent(selectedNote.content);
+        setLastSaved(new Date(selectedNote.updated_at));
         setPendingChanges(false);
         setMobileSidebarOpen(false);
       }
     } catch (error) {
       console.error('Failed to load note:', error);
+      showToast('Failed to load note. Please try again.', 'error');
     }
   };
 
@@ -232,6 +279,7 @@ export default function Dashboard() {
       await deleteNote(noteId);
       const remainingNotes = notes.filter((note) => note.id !== noteId);
       setNotes(remainingNotes);
+      setConfirmDeleteId(null);
 
       if (activeNoteId === noteId) {
         if (remainingNotes.length > 0) {
@@ -243,6 +291,8 @@ export default function Dashboard() {
       }
     } catch (error) {
       console.error('Failed to delete note:', error);
+      showToast('Failed to delete note. Please try again.', 'error');
+      setConfirmDeleteId(null);
     }
   };
 
@@ -301,18 +351,16 @@ export default function Dashboard() {
       <div className="relative flex h-full overflow-hidden">
         <button
           onClick={() => setMobileSidebarOpen(false)}
-          className={`fixed inset-0 z-30 bg-stone-900/35 backdrop-blur-sm transition-opacity md:hidden ${
-            mobileSidebarOpen
+          className={`fixed inset-0 z-30 bg-stone-900/35 backdrop-blur-sm transition-opacity md:hidden ${mobileSidebarOpen
               ? 'pointer-events-auto opacity-100'
               : 'pointer-events-none opacity-0'
-          }`}
+            }`}
           aria-label="Close notes sidebar"
         />
 
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-[88vw] max-w-[18rem] flex-col border-r border-stone-200/80 bg-[#f1f1ee]/95 backdrop-blur-xl transition-all duration-300 md:static md:w-72 md:max-w-none md:translate-x-0 ${
-            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          } ${sidebarExpanded ? 'md:w-72' : 'md:w-24'} md:h-full`}
+          className={`fixed inset-y-0 left-0 z-40 flex w-[88vw] max-w-[18rem] flex-col border-r border-stone-200/80 bg-[#f1f1ee]/95 backdrop-blur-xl transition-all duration-300 md:static md:w-72 md:max-w-none md:translate-x-0 ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            } ${sidebarExpanded ? 'md:w-72' : 'md:w-24'} md:h-full`}
         >
           <div className="flex items-center justify-between border-b border-stone-200/70 px-4 py-4">
             <div className="flex items-center gap-2.5">
@@ -338,11 +386,10 @@ export default function Dashboard() {
           <div className="p-4">
             <button
               onClick={handleNewNote}
-              className={`flex w-full items-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-800 ${
-                sidebarExpanded
+              className={`flex w-full items-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-stone-800 ${sidebarExpanded
                   ? 'justify-start'
                   : 'justify-center md:px-2 md:text-[0px]'
-              }`}
+                }`}
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span className={`${sidebarExpanded ? 'md:inline' : 'md:hidden'}`}>
@@ -365,9 +412,8 @@ export default function Dashboard() {
 
           <div className="flex-1 overflow-y-auto px-3 pb-4">
             <div
-              className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 ${
-                sidebarExpanded ? 'md:block' : 'md:hidden'
-              }`}
+              className={`mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500 ${sidebarExpanded ? 'md:block' : 'md:hidden'
+                }`}
             >
               Your Notes
             </div>
@@ -384,11 +430,10 @@ export default function Dashboard() {
                 {notes.map((note) => (
                   <div
                     key={note.id}
-                    className={`group flex items-center gap-2 rounded-xl px-2 py-2 transition-colors ${
-                      note.id === activeNoteId
+                    className={`group flex items-center gap-2 rounded-xl px-2 py-2 transition-colors ${note.id === activeNoteId
                         ? 'bg-white shadow-sm ring-1 ring-stone-200'
                         : 'hover:bg-white/80'
-                    }`}
+                      }`}
                   >
                     <button
                       onClick={() => void handleSelectNote(note.id)}
@@ -396,9 +441,8 @@ export default function Dashboard() {
                     >
                       <FileText className="h-4 w-4 shrink-0 text-stone-500" />
                       <div
-                        className={`min-w-0 text-left ${
-                          sidebarExpanded ? 'md:block' : 'md:hidden'
-                        }`}
+                        className={`min-w-0 text-left ${sidebarExpanded ? 'md:block' : 'md:hidden'
+                          }`}
                       >
                         <p className="truncate text-sm font-medium text-stone-800">
                           {note.title}
@@ -411,20 +455,41 @@ export default function Dashboard() {
                         </p>
                       </div>
                     </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleDeleteNote(note.id);
-                      }}
-                      className={`rounded-md p-1 text-stone-400 transition-all hover:bg-stone-100 hover:text-stone-700 ${
-                        sidebarExpanded
-                          ? 'opacity-0 group-hover:opacity-100'
-                          : 'opacity-0 md:hidden'
-                      }`}
-                      aria-label="Delete note"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {confirmDeleteId === note.id ? (
+                      <div
+                        className="flex items-center gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-md p-1 text-stone-400 hover:bg-stone-100"
+                          aria-label="Cancel delete"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => void handleDeleteNote(note.id)}
+                          className="rounded-md p-1 text-red-500 hover:bg-red-50"
+                          aria-label="Confirm delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(note.id);
+                        }}
+                        className={`rounded-md p-1 text-stone-400 transition-all hover:bg-stone-100 hover:text-stone-700 ${sidebarExpanded
+                            ? 'opacity-0 group-hover:opacity-100'
+                            : 'opacity-0 md:hidden'
+                          }`}
+                        aria-label="Delete note"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -434,9 +499,8 @@ export default function Dashboard() {
           <div className="space-y-1 border-t border-stone-200/70 p-3">
             <button
               onClick={() => void handleSignOut()}
-              className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-stone-700 transition-colors hover:bg-white ${
-                sidebarExpanded ? 'justify-start' : 'justify-center'
-              }`}
+              className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-stone-700 transition-colors hover:bg-white ${sidebarExpanded ? 'justify-start' : 'justify-center'
+                }`}
               title="Sign out"
             >
               <LogOut className="h-4 w-4 shrink-0" />
@@ -471,11 +535,10 @@ export default function Dashboard() {
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !pendingChanges}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors md:px-4 ${
-                    pendingChanges
+                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors md:px-4 ${pendingChanges
                       ? 'bg-stone-900 text-white hover:bg-stone-800'
                       : 'bg-stone-200 text-stone-500'
-                  } disabled:cursor-not-allowed disabled:opacity-70`}
+                    } disabled:cursor-not-allowed disabled:opacity-70`}
                 >
                   {isSaving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -510,11 +573,10 @@ export default function Dashboard() {
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !pendingChanges}
-                  className={`inline-flex h-9 w-[2.35rem] items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                    pendingChanges
+                  className={`inline-flex h-9 w-[2.35rem] items-center justify-center rounded-lg text-xs font-semibold transition-colors ${pendingChanges
                       ? 'bg-stone-900 text-white hover:bg-stone-800'
                       : 'border border-stone-200 bg-white text-stone-500'
-                  } disabled:cursor-not-allowed disabled:opacity-70`}
+                    } disabled:cursor-not-allowed disabled:opacity-70`}
                   aria-label="Save note"
                 >
                   {isSaving ? (
@@ -555,6 +617,29 @@ export default function Dashboard() {
           </div>
         </main>
       </div>
+      {toast && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-2xl ${
+            toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-stone-900 text-white'
+          }`}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          ) : (
+            <Check className="h-4 w-4 shrink-0" />
+          )}
+          {toast.message}
+          <button
+            onClick={() => setToast(null)}
+            className="ml-2 rounded p-0.5 opacity-70 hover:opacity-100"
+            aria-label="Dismiss notification"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

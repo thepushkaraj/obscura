@@ -207,7 +207,7 @@ export default function Home() {
                   You type your password
                 </h3>
                 <p className="mt-3 font-[var(--font-body)] text-[14px] leading-relaxed text-stone-500">
-                  PBKDF2 with 100,000 iterations derives a key from it. This
+                  PBKDF2 with 600,000 iterations derives a key from it. This
                   unlocks your master key, which never leaves the browser.
                 </p>
                 <div className="mt-6 rounded-xl bg-stone-50 px-4 py-3 font-[var(--font-mono)] text-[12px] text-stone-500 transition-colors group-hover:bg-amber-50 group-hover:text-amber-700">
@@ -353,7 +353,7 @@ export default function Home() {
                 <div className="mt-8 space-y-4">
                   {[
                     "AES-256-GCM encryption in the browser",
-                    "PBKDF2 key derivation with 100k iterations",
+                    "PBKDF2 key derivation with 600,000 iterations",
                     "Zero server-side access to content",
                     "Self-hostable on your own infrastructure",
                   ].map((item) => (
@@ -390,7 +390,7 @@ export default function Home() {
       <section className="relative overflow-hidden bg-stone-900 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]" />
-        
+
         <div className="relative mx-auto w-full max-w-6xl px-6 py-20 md:py-32">
           <Reveal>
             <div className="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-20">
@@ -400,14 +400,13 @@ export default function Home() {
                   Self-host
                 </div>
                 <h2 className="mt-6 font-[var(--font-heading)] text-4xl font-bold tracking-tight md:text-5xl md:leading-[1.1]">
-                  Deploy in
+                  Get Started
                   <br />
-                  <span className="bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">three commands.</span>
+                  <span className="bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">in minutes.</span>
                 </h2>
                 <p className="mt-5 max-w-md font-[var(--font-body)] text-[16px] leading-relaxed text-stone-400">
-                  Run Obscura on your own server. Encryption stays client-side,
-                  so hosting it yourself doesn&apos;t weaken anything — it
-                  strengthens your control.
+                  Run Obscura yourself. Encryption stays client-side,
+                  so hosting it yourself doesn&apos;t weaken anything.
                 </p>
               </div>
 
@@ -438,7 +437,16 @@ export default function Home() {
                   <p>
                     <span className="text-white/30">$</span>{" "}
                     <span className="text-white/80">
-                      docker compose up -d
+                      cp .env.example .env.local
+                    </span>
+                  </p>
+                  <p className="text-white/60 text-[12px]">
+                    # Add your Supabase credentials
+                  </p>
+                  <p>
+                    <span className="text-white/30">$</span>{" "}
+                    <span className="text-white/80">
+                      npm install && npm run dev
                     </span>
                   </p>
                   <p className="mt-3 flex items-center gap-2 text-emerald-400/90">
