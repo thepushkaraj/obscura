@@ -1,343 +1,516 @@
-import { Github, ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Github, Lock, Shield, Zap } from "lucide-react";
+import { Sora, Manrope, JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { EncryptionDemo } from "./components/EncryptionDemo";
+import { Reveal } from "./components/Reveal";
+
+const heading = Sora({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  weight: ["400", "600", "700", "800"],
+});
+
+const body = Manrope({
+  subsets: ["latin"],
+  variable: "--font-body",
+  weight: ["400", "500", "600"],
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500"],
+});
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#08080a] text-white selection:bg-amber-500/20 selection:text-amber-200">
-      {/* Subtle grain overlay */}
-      <div className="fixed inset-0 pointer-events-none opacity-[0.015]" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`
-      }} />
-
-      {/* Nav */}
-      <nav className="relative z-10 max-w-6xl mx-auto px-6 py-8 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-            <svg className="w-4 h-4 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <span className="text-lg font-medium tracking-tight">Obscura</span>
-        </div>
-        
-        <div className="flex items-center gap-6">
-          <a href="#how-it-works" className="text-sm text-zinc-400 hover:text-white transition-colors hidden sm:block">
-            How it works
-          </a>
-          <a 
-            href="https://github.com" 
+    <div
+      className={`${heading.variable} ${body.variable} ${mono.variable} min-h-screen bg-[#FAFAF8] text-stone-800`}
+    >
+      {/* ────────────────────────── NAV ────────────────────────── */}
+      <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5">
+        <Link href="/" className="flex items-center gap-2">
+          <Shield className="h-5 w-5 text-amber-600" />
+          <span className="font-[var(--font-heading)] text-[15px] font-bold tracking-tight">
+            Obscura
+          </span>
+        </Link>
+        <div className="flex items-center gap-5">
+          <a
+            href="https://github.com/thepushkaraj/obscura"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
+            className="hidden items-center gap-1.5 text-[13px] font-medium text-stone-400 transition-colors hover:text-stone-700 sm:flex"
           >
-            <Github className="w-4 h-4" />
-            <span className="hidden sm:inline">GitHub</span>
+            <Github className="h-4 w-4" />
+            GitHub
           </a>
+          <Link
+            href="/auth"
+            className="rounded-full bg-stone-900 px-5 py-2 text-[13px] font-semibold text-white transition-all hover:bg-stone-800 hover:scale-105"
+          >
+            Sign in
+          </Link>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="relative z-10 max-w-6xl mx-auto px-6 pt-20 pb-32 md:pt-32 md:pb-40">
-        <div className="max-w-3xl">
-          <p className="text-amber-400 text-sm font-medium tracking-wide uppercase mb-6">
-            End-to-end encrypted notes
-          </p>
-          
-          <h1 className="text-[2.75rem] md:text-6xl lg:text-7xl font-semibold leading-[1.08] tracking-tight mb-8">
-            Notes that only
-            <br />
-            <span className="text-zinc-500">you can read.</span>
-          </h1>
+      {/* ────────────────────────── HERO ────────────────────────── */}
+      <section className="relative overflow-hidden pb-20 pt-16 md:pt-24">
+        {/* Sophisticated background */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-100/40 via-stone-50/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
 
-          <p className="text-lg md:text-xl text-zinc-400 leading-relaxed max-w-xl mb-12">
-            Obscura encrypts everything in your browser before it ever touches a server. 
-            Self-host it, own your data, and keep your thoughts genuinely private.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <a 
-              href="#get-started"
-              className="group inline-flex items-center gap-3 px-6 py-3.5 bg-white text-black font-medium rounded-full hover:bg-zinc-200 transition-colors"
-            >
-              Deploy your own
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </a>
-            <a 
-              href="#how-it-works"
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-zinc-400 hover:text-white transition-colors font-medium"
-            >
-              See how it works
-            </a>
-          </div>
-        </div>
-
-        {/* Visual element - asymmetric positioned */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 hidden xl:block">
-          <div className="relative w-80">
-            {/* Encrypted block representation */}
-            <div className="space-y-3">
-              <div className="ml-8 p-4 rounded-xl bg-zinc-900/80 border border-zinc-800/50">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs text-zinc-500 font-mono">encrypted</span>
-                </div>
-                <p className="font-mono text-xs text-zinc-600 break-all leading-relaxed">
-                  aGVsbG8gd29ybGQh<br/>
-                  Kj8mXiUkIyFAXls=<br/>
-                  YWJjZGVmZ2hpams=
-                </p>
-              </div>
-              
-              <div className="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800/50">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 rounded-full bg-amber-500" />
-                  <span className="text-xs text-zinc-500 font-mono">your browser</span>
-                </div>
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  Meeting notes from today&apos;s call with the team...
-                </p>
-              </div>
-              
-              <div className="ml-12 p-4 rounded-xl bg-zinc-900/80 border border-zinc-800/50">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-2 h-2 rounded-full bg-zinc-600" />
-                  <span className="text-xs text-zinc-500 font-mono">server sees</span>
-                </div>
-                <p className="font-mono text-xs text-zinc-700 break-all leading-relaxed">
-                  ••••••••••••••••<br/>
-                  ••••••••••••••••
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust bar */}
-      <section className="relative z-10 border-y border-zinc-800/50">
-        <div className="max-w-6xl mx-auto px-6 py-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-            <div>
-              <p className="text-2xl md:text-3xl font-semibold text-white mb-1">AES-256</p>
-              <p className="text-sm text-zinc-500">Military-grade encryption</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-3xl font-semibold text-white mb-1">Zero</p>
-              <p className="text-sm text-zinc-500">Server-side knowledge</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-3xl font-semibold text-white mb-1">100%</p>
-              <p className="text-sm text-zinc-500">Client-side encryption</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-3xl font-semibold text-white mb-1">Open</p>
-              <p className="text-sm text-zinc-500">Source & auditable</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="relative z-10 max-w-6xl mx-auto px-6 py-24 md:py-32">
-        <div className="max-w-xl mb-16">
-          <p className="text-amber-400 text-sm font-medium tracking-wide uppercase mb-4">
-            How it works
-          </p>
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
-            Privacy through math,<br />not promises.
-          </h2>
-          <p className="text-zinc-400 leading-relaxed">
-            Most apps ask you to trust them. Obscura makes trust unnecessary—your data 
-            is encrypted before it ever leaves your device.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-          <div className="group">
-            <div className="text-5xl font-light text-zinc-800 mb-6 group-hover:text-zinc-700 transition-colors">01</div>
-            <h3 className="text-lg font-medium mb-3">Your password stays local</h3>
-            <p className="text-zinc-500 text-sm leading-relaxed">
-              When you enter your password, it&apos;s used to derive a cryptographic key 
-              using Argon2. This key never leaves your browser—ever.
-            </p>
-          </div>
-
-          <div className="group">
-            <div className="text-5xl font-light text-zinc-800 mb-6 group-hover:text-zinc-700 transition-colors">02</div>
-            <h3 className="text-lg font-medium mb-3">Encrypt before sending</h3>
-            <p className="text-zinc-500 text-sm leading-relaxed">
-              Every note is encrypted with AES-256-GCM in your browser before being 
-              sent to the server. The server only ever sees ciphertext.
-            </p>
-          </div>
-
-          <div className="group">
-            <div className="text-5xl font-light text-zinc-800 mb-6 group-hover:text-zinc-700 transition-colors">03</div>
-            <h3 className="text-lg font-medium mb-3">Decrypt on your terms</h3>
-            <p className="text-zinc-500 text-sm leading-relaxed">
-              When you access your notes, encrypted data is fetched and decrypted 
-              locally. No one else—not even us—can read them.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Features - editorial layout */}
-      <section className="relative z-10 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto px-6 py-24 md:py-32">
-          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
-            <div>
-              <p className="text-amber-400 text-sm font-medium tracking-wide uppercase mb-4">
-                Built different
-              </p>
-              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-6">
-                What makes Obscura<br />actually private
-              </h2>
-              <p className="text-zinc-400 leading-relaxed mb-8">
-                We didn&apos;t just add encryption as a feature. We built the entire 
-                architecture around the principle that the server should never 
-                have access to your data.
-              </p>
-              
-              <div className="flex items-center gap-4 text-sm">
-                <span className="px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">Zero-knowledge</span>
-                <span className="px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">Self-hostable</span>
-                <span className="px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">Block editor</span>
-              </div>
+        <div className="relative mx-auto w-full max-w-6xl px-6">
+          {/* Centered headline */}
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="motion-safe:animate-[fade-in_0.5s_ease-out_both] inline-flex items-center gap-2 rounded-full border border-stone-200/50 bg-white/50 px-4 py-1.5 text-[13px] font-medium text-stone-600 shadow-sm backdrop-blur-md">
+              <Lock className="h-3.5 w-3.5 text-amber-500" />
+              Zero-knowledge encryption, right in your browser
             </div>
 
-            <div className="space-y-8">
-              <div className="group p-6 -mx-6 hover:bg-zinc-900/50 rounded-2xl transition-colors">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-1">
-                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-2">True zero-knowledge</h3>
-                    <p className="text-zinc-500 text-sm leading-relaxed">
-                      The server never sees your unencrypted notes. Database admins, hackers, 
-                      or anyone with server access only sees meaningless encrypted blobs.
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <h1 className="motion-safe:animate-[fade-in-up_0.6s_ease-out_0.1s_both] mt-8 font-[var(--font-heading)] text-5xl font-extrabold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl md:text-7xl">
+              Your thoughts, <br className="hidden sm:block" />
+              <span className="relative whitespace-nowrap">
+                <span className="relative z-10 bg-gradient-to-br from-stone-900 via-stone-700 to-stone-800 bg-clip-text text-transparent">cryptographically</span>
+                <svg className="absolute -bottom-2 left-0 -z-10 h-3 w-full text-amber-300/50" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="4" fill="none" /></svg>
+              </span>{" "}
+              secured.
+            </h1>
 
-              <div className="group p-6 -mx-6 hover:bg-zinc-900/50 rounded-2xl transition-colors">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-1">
-                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-2">Run it yourself</h3>
-                    <p className="text-zinc-500 text-sm leading-relaxed">
-                      Self-host Obscura on your own server in minutes. You control the infrastructure, 
-                      and even then, you can&apos;t read other users&apos; notes.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="group p-6 -mx-6 hover:bg-zinc-900/50 rounded-2xl transition-colors">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-1">
-                    <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-2">No recovery, by design</h3>
-                    <p className="text-zinc-500 text-sm leading-relaxed">
-                      Lose your password and your data is gone forever. This isn&apos;t a flaw—it&apos;s proof 
-                      that the system actually works.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section id="get-started" className="relative z-10 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto px-6 py-24 md:py-32">
-          <div className="max-w-2xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight mb-4">
-              Ready to own your notes?
-            </h2>
-            <p className="text-zinc-400 mb-10">
-              Clone the repo, run docker-compose, and you&apos;re done.<br className="hidden sm:block" />
-              Your private notes server in under a minute.
+            <p className="motion-safe:animate-[fade-in-up_0.6s_ease-out_0.25s_both] mx-auto mt-6 max-w-2xl font-[var(--font-body)] text-[17px] leading-relaxed text-stone-500 sm:text-lg">
+              Obscura encrypts your notes before they ever leave your device.
+              Open source, self-hostable, and designed so that absolutely no one can read what you write.
             </p>
 
-            <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-6 mb-10 text-left">
-              <div className="font-mono text-sm space-y-3">
-                <div className="flex items-center gap-3">
-                  <span className="text-zinc-600 select-none">$</span>
-                  <span className="text-zinc-300">git clone https://github.com/obscura/obscura</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-zinc-600 select-none">$</span>
-                  <span className="text-zinc-300">cd obscura && docker-compose up -d</span>
-                </div>
-                <div className="flex items-center gap-3 text-emerald-500">
-                  <span className="text-zinc-600 select-none">→</span>
-                  <span>Running on localhost:3000</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a 
-                href="https://github.com"
+            <div className="motion-safe:animate-[fade-in-up_0.6s_ease-out_0.4s_both] mt-10 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="/auth"
+                className="group flex items-center gap-2 rounded-full bg-stone-900 px-7 py-3.5 text-[15px] font-semibold text-white shadow-xl shadow-stone-900/10 transition-all hover:bg-stone-800 hover:shadow-2xl hover:shadow-stone-900/20 hover:-translate-y-0.5"
+              >
+                Start writing
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a
+                href="https://github.com/thepushkaraj/obscura"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3 px-6 py-3.5 bg-white text-black font-medium rounded-full hover:bg-zinc-200 transition-colors"
+                className="flex items-center gap-2 rounded-full border border-stone-200 bg-white/50 px-6 py-3.5 text-[15px] font-medium text-stone-700 backdrop-blur-sm transition-all hover:border-stone-300 hover:bg-white hover:shadow-sm"
               >
-                <Github className="w-4 h-4" />
-                View on GitHub
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </a>
-              <a 
-                href="#"
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-zinc-400 hover:text-white transition-colors font-medium"
-              >
-                Read documentation
+                <Github className="h-4 w-4" />
+                View source
               </a>
             </div>
           </div>
+
+          {/* Hero visual — the app itself */}
+          {/* <div className="motion-safe:animate-[fade-in-up_0.8s_ease-out_0.5s_both] relative mx-auto mt-16 max-w-4xl pb-10">
+            <div className="absolute -inset-1 rounded-[2rem] bg-gradient-to-b from-amber-200/30 to-transparent blur-xl" />
+            <div className="relative rounded-2xl border border-stone-200/60 bg-white/40 p-2 shadow-2xl shadow-stone-200/50 backdrop-blur-xl">
+              <div className="rounded-xl border border-stone-200/50 bg-white overflow-hidden">
+                <EncryptionDemo />
+              </div>
+            </div>
+            <p className="mt-6 text-center font-[var(--font-mono)] text-[11px] font-medium tracking-widest text-stone-400">
+              ↑ LIVE — NOTES ENCRYPT AND DECRYPT IN REAL TIME
+            </p>
+          </div> */}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto px-6 py-12">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-6 h-6 rounded-md bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-                <svg className="w-3 h-3 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-              <span className="text-sm font-medium">Obscura</span>
-            </div>
-            
-            <p className="text-zinc-600 text-sm">
-              Privacy enforced by cryptography.
-            </p>
+      {/* ────────────────── YOUR BROWSER vs THE SERVER ────────────────── */}
+      <section className="relative z-10 -mt-10">
+        <div className="mx-auto w-full max-w-6xl px-6 py-10">
+          <Reveal>
+            <div className="overflow-hidden rounded-[2rem] border border-stone-200/60 bg-white/60 shadow-2xl shadow-stone-200/50 backdrop-blur-xl">
+              <div className="grid md:grid-cols-2">
+                {/* Left: what you see */}
+                <div className="relative p-8 md:p-12">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/50 to-transparent" />
+                  <div className="relative">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/50 bg-emerald-50 px-3 py-1 text-[12px] font-semibold uppercase tracking-widest text-emerald-600">
+                      <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Your Device
+                    </div>
+                    <div className="mt-8 rounded-2xl border border-stone-200/50 bg-white p-6 shadow-sm">
+                      <p className="text-[18px] font-bold leading-snug text-stone-800">
+                        Project Northstar — Q3 Plan
+                      </p>
+                      <p className="mt-3 text-[15px] leading-relaxed text-stone-600">
+                        We&apos;re betting everything on the privacy angle.
+                        Competitors won&apos;t match our encryption model because it
+                        requires giving up server-side access.
+                      </p>
+                      {/* <div className="mt-5 space-y-2 text-[14px] text-stone-500">
+                        <p className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500"/> Ship Argon2id key derivation by August</p>
+                        <p className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500"/> Kill the analytics pipeline entirely</p>
+                      </div> */}
+                    </div>
+                  </div>
+                </div>
 
-            <a 
-              href="https://github.com" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-zinc-600 hover:text-white transition-colors"
-            >
-              <Github className="w-5 h-5" />
-            </a>
+                {/* Right: what the server sees */}
+                <div className="relative border-t border-stone-200/60 p-8 md:border-l md:border-t-0 md:p-12">
+                  <div className="absolute inset-0 bg-stone-50/80" />
+                  <div className="relative">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-100 px-3 py-1 text-[12px] font-semibold uppercase tracking-widest text-stone-500">
+                      <div className="h-1.5 w-1.5 rounded-full bg-stone-400" />
+                      The Database
+                    </div>
+                    <div className="mt-8 rounded-2xl border border-stone-200/50 bg-stone-100/50 p-6 shadow-inner">
+                      <p className="break-all font-[var(--font-mono)] text-[13px] leading-relaxed text-stone-400">
+                        dB2f9xQm3q9rY1Nf6aFqK2z8xS92JwPm0h9nZfQK5Vw2mR1eYf3xU7pL2tS9KxtW1zL8pQ5nY4kM2dQ3vA7hR0cB6sFxqN8wJ2yK5mD9vR3tL7pH0nB4fX6cS1aE8gW2iU5oY9rT3jM7bK0lF4hZ6dQ8nA2pC5wV9xJ1sG7mE3uI6kO0yR4tH8qB2fL5cN9v
+                      </p>
+                    </div>
+                    <p className="mt-6 flex items-center gap-2 font-[var(--font-mono)] text-[12px] text-stone-500">
+                      <Lock className="h-3.5 w-3.5" />
+                      Zero knowledge. Just encrypted bytes.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ────────────────── HOW IT WORKS — visual flow ────────────────── */}
+      <section className="relative bg-stone-50/50">
+        {/* Subtle warm bg */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
+
+        <div className="relative mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
+          <Reveal>
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1 text-[12px] font-medium text-stone-600 shadow-sm">
+                <Shield className="h-3.5 w-3.5 text-stone-400" />
+                The Architecture
+              </div>
+              <h2 className="mt-6 font-[var(--font-heading)] text-3xl font-bold tracking-tight md:text-4xl">
+                How Obscura protects your notes
+              </h2>
+              <p className="mx-auto mt-4 max-w-lg font-[var(--font-body)] text-[16px] leading-relaxed text-stone-500">
+                Your password never leaves your device. Here&apos;s the full
+                chain from thought to encrypted storage.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal stagger className="mt-16 grid gap-6 md:grid-cols-3">
+            {/* Step 1 */}
+            <div className="group relative rounded-3xl border border-stone-200/60 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200/50">
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-amber-50/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              <div className="relative">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 transition-transform group-hover:scale-110 group-hover:rotate-3">
+                  <span className="font-[var(--font-heading)] text-lg font-bold">1</span>
+                </div>
+                <h3 className="mt-6 font-[var(--font-heading)] text-[18px] font-bold text-stone-800">
+                  You type your password
+                </h3>
+                <p className="mt-3 font-[var(--font-body)] text-[14px] leading-relaxed text-stone-500">
+                  PBKDF2 with 100,000 iterations derives a key from it. This
+                  unlocks your master key, which never leaves the browser.
+                </p>
+                <div className="mt-6 rounded-xl bg-stone-50 px-4 py-3 font-[var(--font-mono)] text-[12px] text-stone-500 transition-colors group-hover:bg-amber-50 group-hover:text-amber-700">
+                  password → PBKDF2 → master key
+                </div>
+              </div>
+            </div>
+
+            {/* Step 2 */}
+            <div className="group relative rounded-3xl border border-stone-200/60 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200/50">
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-emerald-50/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              <div className="relative">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 transition-transform group-hover:scale-110 group-hover:-rotate-3">
+                  <span className="font-[var(--font-heading)] text-lg font-bold">2</span>
+                </div>
+                <h3 className="mt-6 font-[var(--font-heading)] text-[18px] font-bold text-stone-800">
+                  Each note is encrypted
+                </h3>
+                <p className="mt-3 font-[var(--font-body)] text-[14px] leading-relaxed text-stone-500">
+                  AES-256-GCM with a fresh IV per note. Encryption runs
+                  entirely in your browser using the Web Crypto API.
+                </p>
+                <div className="mt-6 rounded-xl bg-stone-50 px-4 py-3 font-[var(--font-mono)] text-[12px] text-stone-500 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                  note + key + IV → AES-256-GCM → ciphertext
+                </div>
+              </div>
+            </div>
+
+            {/* Step 3 */}
+            <div className="group relative rounded-3xl border border-stone-200/60 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-stone-200/50">
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-sky-50/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              <div className="relative">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 transition-transform group-hover:scale-110 group-hover:rotate-3">
+                  <span className="font-[var(--font-heading)] text-lg font-bold">3</span>
+                </div>
+                <h3 className="mt-6 font-[var(--font-heading)] text-[18px] font-bold text-stone-800">
+                  Only ciphertext syncs
+                </h3>
+                <p className="mt-3 font-[var(--font-body)] text-[14px] leading-relaxed text-stone-500">
+                  The server stores encrypted blobs. Even with full database
+                  access, your notes remain unreadable without your password.
+                </p>
+                <div className="mt-6 rounded-xl bg-stone-50 px-4 py-3 font-[var(--font-mono)] text-[12px] text-stone-500 transition-colors group-hover:bg-sky-50 group-hover:text-sky-700">
+                  ciphertext → server → just bytes
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ────────────────── FEATURES — two-column, visual ────────────────── */}
+      <section className="border-y border-stone-200 bg-white relative overflow-hidden">
+        <div className="pointer-events-none absolute right-0 top-0 h-[600px] w-[600px] translate-x-1/3 -translate-y-1/4 rounded-full bg-sky-50/50 blur-[100px]" />
+        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
+          <Reveal>
+            <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
+              {/* Left — open source code */}
+              <div className="group relative overflow-hidden rounded-3xl border border-stone-200/60 bg-[#1C1C1E] shadow-2xl shadow-stone-200/50 transition-all hover:shadow-3xl hover:-translate-y-1">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex items-center gap-2 border-b border-white/[0.06] px-5 py-3.5 transition-colors group-hover:bg-white/[0.02]">
+                  <div className="flex gap-1.5">
+                    <div className="h-3 w-3 rounded-full bg-white/10 transition-colors group-hover:bg-[#FF5F57]" />
+                    <div className="h-3 w-3 rounded-full bg-white/10 transition-colors group-hover:bg-[#FEBC2E]" />
+                    <div className="h-3 w-3 rounded-full bg-white/10 transition-colors group-hover:bg-[#28C840]" />
+                  </div>
+                  <span className="ml-3 font-[var(--font-mono)] text-[12px] font-medium text-white/30 transition-colors group-hover:text-white/50">
+                    lib/crypto.ts
+                  </span>
+                </div>
+                <pre className="relative overflow-x-auto p-6 font-[var(--font-mono)] text-[13px] leading-[2]">
+                  <code>
+                    <span className="text-sky-400">async function</span>{" "}
+                    <span className="text-amber-300">encryptNote</span>
+                    <span className="text-white/30">(</span>
+                    {"\n"}
+                    {"  "}
+                    <span className="text-white/60">content</span>
+                    <span className="text-white/30">: </span>
+                    <span className="text-emerald-400">string</span>
+                    <span className="text-white/30">,</span>
+                    {"\n"}
+                    {"  "}
+                    <span className="text-white/60">masterKey</span>
+                    <span className="text-white/30">: </span>
+                    <span className="text-emerald-400">CryptoKey</span>
+                    {"\n"}
+                    <span className="text-white/30">{")"} {"{"}</span>
+                    {"\n"}
+                    {"  "}
+                    <span className="text-sky-400">const</span>{" "}
+                    <span className="text-white/60">iv</span>
+                    <span className="text-white/30"> = </span>
+                    <span className="text-white/60">crypto</span>
+                    <span className="text-white/30">.</span>
+                    <span className="text-amber-300">getRandomValues</span>
+                    <span className="text-white/30">(...)</span>
+                    {"\n\n"}
+                    {"  "}
+                    <span className="text-sky-400">return</span>{" "}
+                    <span className="text-white/60">crypto</span>
+                    <span className="text-white/30">.</span>
+                    <span className="text-white/60">subtle</span>
+                    <span className="text-white/30">.</span>
+                    <span className="text-amber-300">encrypt</span>
+                    <span className="text-white/30">(</span>
+                    {"\n"}
+                    {"    "}
+                    <span className="text-white/30">{"{"} </span>
+                    <span className="text-white/60">name</span>
+                    <span className="text-white/30">: </span>
+                    <span className="text-emerald-400">&quot;AES-GCM&quot;</span>
+                    <span className="text-white/30">, </span>
+                    <span className="text-white/60">iv</span>
+                    <span className="text-white/30"> {"}"}</span>
+                    {"\n"}
+                    {"  "}
+                    <span className="text-white/30">)</span>
+                    {"\n"}
+                    <span className="text-white/30">{"}"}</span>
+                  </code>
+                </pre>
+              </div>
+
+              {/* Right — text */}
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1 text-[12px] font-medium text-stone-600 shadow-sm">
+                  <Github className="h-3.5 w-3.5 text-stone-400" />
+                  Open Source
+                </div>
+                <h2 className="mt-6 font-[var(--font-heading)] text-4xl font-bold tracking-tight md:text-5xl md:leading-[1.1]">
+                  Fully open source.
+                  <br />
+                  <span className="bg-gradient-to-r from-stone-400 to-stone-300 bg-clip-text text-transparent">
+                    Audit everything.
+                  </span>
+                </h2>
+                <p className="mt-5 font-[var(--font-body)] text-[16px] leading-relaxed text-stone-500">
+                  The encryption layer, the server, the client — all open
+                  source. Privacy you can verify by reading the code, not by
+                  trusting a marketing page.
+                </p>
+                <div className="mt-8 space-y-4">
+                  {[
+                    "AES-256-GCM encryption in the browser",
+                    "PBKDF2 key derivation with 100k iterations",
+                    "Zero server-side access to content",
+                    "Self-hostable on your own infrastructure",
+                  ].map((item) => (
+                    <div
+                      key={item}
+                      className="flex items-center gap-3 text-[15px]"
+                    >
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      </div>
+                      <span className="font-[var(--font-body)] font-medium text-stone-700">
+                        {item}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <a
+                  href="https://github.com/thepushkaraj/obscura"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-10 inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-6 py-3 text-[14px] font-semibold text-stone-700 shadow-sm transition-all hover:border-stone-300 hover:bg-stone-50 hover:shadow-md hover:-translate-y-0.5"
+                >
+                  <Github className="h-4 w-4" />
+                  View on GitHub
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ────────────────── SELF-HOST ────────────────── */}
+      <section className="relative overflow-hidden bg-stone-900 text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]" />
+        
+        <div className="relative mx-auto w-full max-w-6xl px-6 py-20 md:py-32">
+          <Reveal>
+            <div className="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-20">
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-amber-400 backdrop-blur-sm">
+                  <Zap className="h-3.5 w-3.5" />
+                  Self-host
+                </div>
+                <h2 className="mt-6 font-[var(--font-heading)] text-4xl font-bold tracking-tight md:text-5xl md:leading-[1.1]">
+                  Deploy in
+                  <br />
+                  <span className="bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">three commands.</span>
+                </h2>
+                <p className="mt-5 max-w-md font-[var(--font-body)] text-[16px] leading-relaxed text-stone-400">
+                  Run Obscura on your own server. Encryption stays client-side,
+                  so hosting it yourself doesn&apos;t weaken anything — it
+                  strengthens your control.
+                </p>
+              </div>
+
+              {/* Terminal */}
+              <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-black/50 shadow-2xl shadow-black/50 backdrop-blur-xl transition-all hover:shadow-3xl hover:-translate-y-1">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                <div className="relative flex items-center gap-2 border-b border-white/10 px-5 py-3.5 transition-colors group-hover:bg-white/5">
+                  <div className="flex gap-1.5">
+                    <div className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+                    <div className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+                    <div className="h-3 w-3 rounded-full bg-[#28C840]" />
+                  </div>
+                  <span className="ml-3 font-[var(--font-mono)] text-[12px] font-medium text-white/40 transition-colors group-hover:text-white/60">
+                    terminal
+                  </span>
+                </div>
+                <div className="relative p-6 font-[var(--font-mono)] text-[14px] leading-[2.2]">
+                  <p>
+                    <span className="text-white/30">$</span>{" "}
+                    <span className="text-white/80">
+                      git clone github.com/thepushkaraj/obscura
+                    </span>
+                  </p>
+                  <p>
+                    <span className="text-white/30">$</span>{" "}
+                    <span className="text-white/80">cd obscura</span>
+                  </p>
+                  <p>
+                    <span className="text-white/30">$</span>{" "}
+                    <span className="text-white/80">
+                      docker compose up -d
+                    </span>
+                  </p>
+                  <p className="mt-3 flex items-center gap-2 text-emerald-400/90">
+                    <Check className="h-4 w-4" /> Running on http://localhost:3000
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ────────────────── CTA ────────────────── */}
+      <section className="border-t border-stone-200 bg-white">
+        <div className="mx-auto w-full max-w-6xl px-6 py-20 md:py-32">
+          <Reveal>
+            <div className="relative overflow-hidden rounded-[2.5rem] bg-stone-900 px-8 py-20 text-center shadow-2xl md:px-16 md:py-24">
+              {/* Subtle background pattern */}
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]" />
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
+
+              <div className="relative z-10">
+                <h2 className="font-[var(--font-heading)] text-4xl font-bold tracking-tight text-white md:text-5xl">
+                  Your ideas deserve a private home.
+                </h2>
+                <p className="mx-auto mt-6 max-w-xl font-[var(--font-body)] text-[17px] leading-relaxed text-stone-400">
+                  No tracking. No ads. No server-side access to your content.
+                  Free, open source, and encrypted by default.
+                </p>
+                <div className="mt-10 flex flex-col items-center gap-5 sm:flex-row sm:justify-center">
+                  <Link
+                    href="/auth"
+                    className="group flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[15px] font-bold text-stone-900 shadow-xl transition-all hover:bg-amber-50 hover:shadow-2xl hover:shadow-white/10 hover:-translate-y-0.5"
+                  >
+                    Start writing for free
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                  <a
+                    href="https://github.com/thepushkaraj/obscura"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 text-[15px] font-medium text-stone-300 backdrop-blur-sm transition-all hover:bg-white/10 hover:text-white"
+                  >
+                    <Github className="h-4 w-4" />
+                    Star on GitHub
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ────────────────── FOOTER ────────────────── */}
+      <footer className="border-t border-stone-200 bg-white">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-8 text-[13px] text-stone-500">
+          <div className="flex items-center gap-2.5">
+            <Shield className="h-4 w-4 text-stone-400" />
+            <span className="font-semibold text-stone-700">Obscura</span>
           </div>
+          <span className="hidden sm:block font-medium">
+            Privacy enforced by cryptography.
+          </span>
+          <a
+            href="https://github.com/thepushkaraj/obscura"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 font-medium transition-colors hover:text-stone-900"
+          >
+            <Github className="h-4 w-4" />
+            GitHub
+          </a>
         </div>
       </footer>
     </div>
