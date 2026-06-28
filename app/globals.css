@@ -321,3 +321,69 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ────────────────── CRYPTOGRAPHIC CODEX DESIGN SYSTEM ────────────────── */
+
+@theme {
+  --color-codex-bg: #fafaf9;
+  --color-codex-card: #ffffff;
+  --color-codex-border: #e7e5e4;
+  --color-codex-gold: #8c6b30;
+  --color-codex-gold-hover: #735624;
+  --color-codex-emerald: #0e9f6e;
+  --color-codex-text: #1c1917;
+  --color-codex-muted: #57524d;
+}
+
+/* Minimalist Card Presets */
+.codex-card {
+  background: #ffffff;
+  border: 1px solid #e7e5e4;
+}
+
+.codex-card-gold {
+  background: #ffffff;
+  border: 1px solid rgba(140, 107, 48, 0.12);
+}
+
+.codex-card-emerald {
+  background: #ffffff;
+  border: 1px solid rgba(14, 159, 110, 0.12);
+}
+
+/* Buttons */
+.btn-codex-gold {
+  background: #1c1917; /* Dark charcoal */
+  color: #ffffff;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.btn-codex-gold:hover {
+  background: #292524;
+}
+
+.btn-codex-outline {
+  border: 1px solid #d6d3d1;
+  background: #ffffff;
+  color: #1c1917;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-codex-outline:hover {
+  border-color: #a8a29e;
+  background: #fafaf9;
+}
+
+/* Hide scrollbars but keep scroll functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

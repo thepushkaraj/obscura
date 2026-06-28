@@ -6,7 +6,6 @@ import dynamic from 'next/dynamic';
 import {
   AlertCircle,
   Check,
-  Clock3,
   FileText,
   Loader2,
   Lock,
@@ -18,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Sora, Manrope } from 'next/font/google';
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import { useAuth } from '@/lib/auth-context';
 import {
   fetchNotes,
@@ -29,16 +28,17 @@ import {
   DecryptedNote,
 } from '@/lib/notes';
 
-const heading = Sora({
+const heading = Cormorant_Garamond({
   subsets: ['latin'],
   variable: '--font-dash-heading',
-  weight: ['600', '700', '800'],
+  weight: ['300', '400', '500', '600', '700'],
+  style: ['normal', 'italic'],
 });
 
-const body = Manrope({
+const body = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-dash-body',
-  weight: ['400', '500', '600'],
+  weight: ['300', '400', '500', '600', '700', '800'],
 });
 
 const Editor = dynamic(() => import('../components/Editor'), {
@@ -67,7 +67,6 @@ export default function Dashboard() {
   const [activeNoteContent, setActiveNoteContent] = useState<unknown>(null);
   const [isLoadingNotes, setIsLoadingNotes] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [pendingChanges, setPendingChanges] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -106,7 +105,6 @@ export default function Dashboard() {
         if (decryptedNotes.length > 0) {
           setActiveNoteId(decryptedNotes[0].id);
           setActiveNoteContent(decryptedNotes[0].content);
-          setLastSaved(new Date(decryptedNotes[0].updated_at));
         }
       } catch (error) {
         console.error('Failed to load notes:', error);
@@ -163,7 +161,6 @@ export default function Dashboard() {
         ]);
       }
 
-      setLastSaved(new Date());
       setPendingChanges(false);
     } catch (error) {
       console.error('Failed to save note:', error);
@@ -185,7 +182,6 @@ export default function Dashboard() {
             note.id === activeNoteId ? { ...note, updatedAt: new Date() } : note,
           ),
         );
-        setLastSaved(new Date());
         setPendingChanges(false);
       } catch (err) {
         console.warn('Autosave failed:', err);
@@ -240,7 +236,6 @@ export default function Dashboard() {
 
       setActiveNoteId(newNote.id);
       setActiveNoteContent(defaultContent);
-      setLastSaved(new Date());
       setPendingChanges(false);
       setMobileSidebarOpen(false);
     } catch (error) {
@@ -263,7 +258,6 @@ export default function Dashboard() {
       if (selectedNote) {
         setActiveNoteId(selectedNote.id);
         setActiveNoteContent(selectedNote.content);
-        setLastSaved(new Date(selectedNote.updated_at));
         setPendingChanges(false);
         setMobileSidebarOpen(false);
       }
@@ -304,28 +298,6 @@ export default function Dashboard() {
     router.push('/');
   };
 
-  const formatLastSaved = () => {
-    if (!lastSaved) return 'Not saved yet';
-    const now = new Date();
-    const diffMs = now.getTime() - lastSaved.getTime();
-    const diffSecs = Math.floor(diffMs / 1000);
-
-    if (diffSecs < 60) return 'Just now';
-    if (diffSecs < 3600) return `${Math.floor(diffSecs / 60)}m ago`;
-    return lastSaved.toLocaleTimeString();
-  };
-
-  const formatLastSavedCompact = () => {
-    if (!lastSaved) return 'Not saved';
-    const now = new Date();
-    const diffMs = now.getTime() - lastSaved.getTime();
-    const diffSecs = Math.floor(diffMs / 1000);
-
-    if (diffSecs < 60) return 'Saved now';
-    if (diffSecs < 3600) return `${Math.floor(diffSecs / 60)}m ago`;
-    return lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
   const activeNote = useMemo(
     () => notes.find((note) => note.id === activeNoteId),
     [notes, activeNoteId],
@@ -333,7 +305,7 @@ export default function Dashboard() {
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f7f5]">
+      <div className="flex min-h-screen items-center justify-center bg-codex-bg">
         <Loader2 className="h-8 w-8 animate-spin text-stone-500" />
       </div>
     );
@@ -341,13 +313,8 @@ export default function Dashboard() {
 
   return (
     <div
-      className={`${heading.variable} ${body.variable} dashboard-shell h-screen w-full overflow-hidden overflow-x-hidden bg-[#f7f7f5] text-stone-900`}
+      className={`${heading.variable} ${body.variable} dashboard-shell h-screen w-full overflow-hidden overflow-x-hidden bg-white text-stone-900`}
     >
-      <div className="pointer-events-none absolute inset-0 hidden md:block">
-        <div className="absolute left-[6%] top-[-20%] h-[26rem] w-[26rem] rounded-full bg-amber-200/12 blur-3xl" />
-        <div className="absolute right-[-8%] top-[8%] h-[28rem] w-[28rem] rounded-full bg-emerald-200/8 blur-3xl" />
-      </div>
-
       <div className="relative flex h-full overflow-hidden">
         <button
           onClick={() => setMobileSidebarOpen(false)}
@@ -359,34 +326,34 @@ export default function Dashboard() {
         />
 
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-[88vw] max-w-[18rem] flex-col border-r border-stone-200/80 bg-[#f1f1ee]/95 backdrop-blur-xl transition-all duration-300 md:static md:w-72 md:max-w-none md:translate-x-0 ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed inset-y-0 left-0 z-40 flex w-[88vw] max-w-[18rem] flex-col border-r border-stone-200 bg-[#fafaf9] transition-all duration-300 md:static md:w-72 md:max-w-none md:translate-x-0 ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
             } md:h-full`}
         >
-          <div className="flex items-center justify-between border-b border-stone-200/70 px-4 py-4">
+          <div className="flex items-center justify-between border-b border-stone-200/70 px-4 py-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] md:pt-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-900 text-white shadow-sm">
-                <Lock className="h-4 w-4" />
+              <div className="flex h-7 w-7 items-center justify-center rounded border border-stone-200 bg-white">
+                <Lock className="h-3.5 w-3.5 text-codex-gold" />
               </div>
               <div>
-                <p className="font-[var(--font-dash-heading)] text-base font-bold tracking-tight">
+                <p className="font-[var(--font-dash-heading)] text-base font-normal tracking-tight leading-none">
                   Obscura
                 </p>
-                <p className="text-xs text-stone-500">Encrypted workspace</p>
+                <p className="text-[10px] text-stone-500 font-mono tracking-wider uppercase mt-1">Encrypted Workspace</p>
               </div>
             </div>
             <button
               onClick={() => setMobileSidebarOpen(false)}
-              className="inline-flex rounded-lg border border-stone-200 bg-white p-1.5 text-stone-600 hover:bg-stone-50 md:hidden"
+              className="inline-flex p-1.5 text-stone-400 hover:text-stone-700 md:hidden cursor-pointer"
               aria-label="Close notes sidebar"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="p-4">
+          <div className="p-4 border-b border-stone-200/40">
             <button
               onClick={handleNewNote}
-              className={`flex w-full items-center cursor-pointer gap-2 rounded-xl border border-stone-300 bg-transparent px-4 py-2.5 text-sm font-semibold text-stone-700 transition-all hover:border-stone-400 hover:bg-stone-100/70 justify-start`}
+              className={`flex w-full items-center justify-center cursor-pointer gap-2 rounded btn-codex-outline px-4 py-2 text-xs uppercase tracking-wider font-semibold`}
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>
@@ -395,21 +362,20 @@ export default function Dashboard() {
             </button>
           </div>
 
-          <div className="px-4 pb-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-stone-200 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-stone-600">
-                {notes.length} {notes.length === 1 ? 'note' : 'notes'}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-stone-600">
-                <ShieldCheck className="h-3 w-3" />
+          <div className="px-5 py-3.5 border-b border-stone-200/40">
+            <div className="flex items-center gap-2.5 font-mono text-[10px] text-stone-400 uppercase tracking-wider">
+              <span>{notes.length} {notes.length === 1 ? 'note' : 'notes'}</span>
+              <span className="h-1 w-1 rounded-full bg-stone-300" />
+              <span className="flex items-center gap-1 text-stone-500">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 Encrypted
               </span>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-2 pb-4">
+          <div className="flex-1 overflow-y-auto px-2 py-4">
             <div
-              className={`mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-400`}
+              className={`mb-3 px-3 text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-450`}
             >
               Your Notes
             </div>
@@ -418,7 +384,7 @@ export default function Dashboard() {
                 <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
               </div>
             ) : notes.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-stone-300 px-4 py-6 text-center text-sm text-stone-500">
+              <p className="rounded border border-dashed border-stone-300 px-4 py-6 text-center text-xs text-stone-500 font-sans mx-2">
                 No notes yet. Create your first note.
               </p>
             ) : (
@@ -426,21 +392,19 @@ export default function Dashboard() {
                 {notes.map((note) => (
                   <div
                     key={note.id}
-                    className={`group relative flex items-center rounded-lg transition-colors ${note.id === activeNoteId
-                      ? 'bg-stone-900/[0.08]'
-                      : 'hover:bg-stone-900/[0.05]'
+                    className={`group relative flex items-center transition-all ${note.id === activeNoteId
+                      ? 'border-l-2 border-stone-900 bg-stone-900/[0.04] pl-2.5'
+                      : 'border-l-2 border-transparent hover:border-stone-300 hover:bg-stone-900/[0.01] pl-2.5'
                       }`}
                   >
                     <button
                       onClick={() => void handleSelectNote(note.id)}
-                      className="flex min-w-0 flex-1 items-center py-2.5 pl-3 pr-1 cursor-pointer"
+                      className="flex min-w-0 flex-1 items-center py-2.5 pr-1 cursor-pointer"
                     >
-                      <div
-                        className={`min-w-0 text-left`}
-                      >
-                        <p className={`truncate text-[13.5px] leading-snug ${note.id === activeNoteId
+                      <div className="min-w-0 text-left">
+                        <p className={`truncate text-[13px] leading-snug font-sans ${note.id === activeNoteId
                           ? 'font-medium text-stone-900'
-                          : 'font-normal text-stone-600'
+                          : 'font-normal text-stone-500 hover:text-stone-800'
                           }`}>
                           {note.title}
                         </p>
@@ -455,14 +419,14 @@ export default function Dashboard() {
                       >
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded p-1 text-stone-400 hover:text-stone-600"
+                          className="rounded p-1 text-stone-400 hover:text-stone-600 cursor-pointer"
                           aria-label="Cancel delete"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => void handleDeleteNote(note.id)}
-                          className="rounded p-1 text-red-400 hover:text-red-600"
+                          className="rounded p-1 text-red-500 hover:text-red-700 cursor-pointer"
                           aria-label="Confirm delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -474,7 +438,7 @@ export default function Dashboard() {
                           e.stopPropagation();
                           setConfirmDeleteId(note.id);
                         }}
-                        className={`shrink-0 rounded p-1 pr-2 text-stone-400 opacity-0 transition-all hover:text-stone-600 group-hover:opacity-100`}
+                        className={`shrink-0 rounded p-1 pr-2 text-stone-400 opacity-0 transition-opacity hover:text-stone-600 group-hover:opacity-100 cursor-pointer`}
                         aria-label="Delete note"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -486,15 +450,15 @@ export default function Dashboard() {
             )}
           </div>
 
-          <div className="border-t border-stone-200/70 p-3">
+          <div className="border-t border-stone-200/70 p-3 bg-stone-50/50">
             {user?.email && (
-              <p className="mb-1.5 truncate px-3 text-[11px] text-stone-400" title={user.email}>
+              <p className="mb-1.5 truncate px-3 text-[10px] text-stone-450 font-mono" title={user.email}>
                 {user.email}
               </p>
             )}
             <button
               onClick={() => void handleSignOut()}
-              className={`flex cursor-pointer w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-stone-600 transition-colors hover:bg-stone-100 justify-start`}
+              className={`flex cursor-pointer w-full items-center gap-2 rounded px-3 py-2 text-xs font-semibold uppercase tracking-wider text-stone-600 transition-colors hover:bg-stone-900/[0.04] justify-start`}
               title={`Sign out${user?.email ? ` (${user.email})` : ''}`}
             >
               <LogOut className="h-4 w-4 shrink-0" />
@@ -506,22 +470,19 @@ export default function Dashboard() {
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-[#f5f5f2]/95 shadow-[0_4px_24px_-20px_rgba(28,25,23,0.35)] backdrop-blur-md md:bg-[#f5f5f2]/92 md:shadow-none">
+          <header className="sticky top-0 z-20 border-b border-stone-200 bg-[#fafaf9]/85 backdrop-blur-md">
             <div className="hidden h-16 items-center justify-between gap-3 px-4 md:flex md:px-8">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-[var(--font-dash-heading)] text-lg font-bold tracking-tight text-stone-900">
+                  <p className="truncate font-[var(--font-dash-heading)] text-xl font-normal tracking-tight text-stone-900">
                     {activeNote?.title || 'Select a note'}
                   </p>
-                  <div className="flex items-center gap-2 text-xs text-stone-600">
-                    <Clock3 className="h-3.5 w-3.5" />
-                    <span>Last saved: {formatLastSaved()}</span>
-                    {pendingChanges && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-800">
-                        Unsaved changes
-                      </span>
-                    )}
-                  </div>
+                  {pendingChanges && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-amber-850 font-sans mt-0.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      <span>Unsaved changes</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -529,15 +490,15 @@ export default function Dashboard() {
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !pendingChanges}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors md:px-4 ${pendingChanges
-                    ? 'bg-stone-900 text-white hover:bg-stone-800'
-                    : 'bg-stone-200 text-stone-500'
+                  className={`inline-flex items-center gap-2 rounded px-4 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${pendingChanges
+                    ? 'btn-codex-gold'
+                    : 'border border-stone-200 bg-white text-stone-400'
                     } disabled:cursor-not-allowed disabled:opacity-70`}
                 >
                   {isSaving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Save className="h-4 w-4" />
+                    <Save className="h-3.5 w-3.5" />
                   )}
                   <span className="hidden sm:inline">Save</span>
                 </button>
@@ -545,38 +506,38 @@ export default function Dashboard() {
             </div>
 
             <div className="px-3 py-3 md:hidden">
-              <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.35rem] items-start gap-x-2">
+              <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.35rem] items-center gap-x-2">
                 <button
                   onClick={() => setMobileSidebarOpen(true)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
                   aria-label="Open notes sidebar"
                 >
                   <Menu className="h-5 w-5" />
                 </button>
 
                 <div className="min-w-0">
-                  <p className="truncate font-[var(--font-dash-heading)] text-[1.12rem] font-bold leading-[1.2] tracking-tight text-stone-900">
+                  <p className="truncate font-[var(--font-dash-heading)] text-[1.12rem] font-normal leading-[1.2] tracking-tight text-stone-900">
                     {activeNote?.title || 'Select a note'}
                   </p>
-                  <div className="mt-1 inline-flex min-w-0 items-center gap-1.5 text-[11px] text-stone-600">
-                    <Clock3 className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">Last saved: {formatLastSavedCompact()}</span>
-                  </div>
+                  {pendingChanges && (
+                    <div className="flex items-center gap-1 text-[10px] text-amber-850 font-sans mt-0.5">
+                      <span className="h-1 w-1 rounded-full bg-amber-500 animate-pulse" />
+                      <span>Unsaved changes</span>
+                    </div>
+                  )}
                 </div>
 
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !pendingChanges}
-                  className={`inline-flex h-9 w-[2.35rem] items-center justify-center rounded-lg text-xs font-semibold transition-colors ${pendingChanges
-                    ? 'bg-stone-900 text-white hover:bg-stone-800'
-                    : 'border border-stone-200 bg-white text-stone-500'
+                  className={`inline-flex h-9 w-[2.35rem] items-center justify-center rounded text-xs font-semibold transition-colors ${pendingChanges
+                    ? 'btn-codex-gold'
+                    : 'border border-stone-200 bg-white text-stone-400'
                     } disabled:cursor-not-allowed disabled:opacity-70`}
                   aria-label="Save note"
                 >
                   {isSaving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : pendingChanges ? (
-                    <Save className="h-4 w-4" />
                   ) : (
                     <Save className="h-4 w-4" />
                   )}
@@ -599,9 +560,9 @@ export default function Dashboard() {
                     />
                   </div>
                 ) : (
-                  <div className="px-6 py-16 text-center text-stone-500">
-                    <FileText className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                    <p className="text-sm sm:text-base">
+                  <div className="px-6 py-16 text-center text-stone-400 font-sans">
+                    <FileText className="mx-auto mb-4 h-12 w-12 opacity-50 text-stone-300" />
+                    <p className="text-sm">
                       Select a note or create a new one to get started.
                     </p>
                   </div>
@@ -615,13 +576,12 @@ export default function Dashboard() {
         <div
           role="alert"
           aria-live="polite"
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-2xl ${toast.type === 'error' ? 'bg-red-600 text-white' : 'bg-stone-900 text-white'
-            }`}
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded border border-stone-250 bg-white px-4 py-3 text-xs uppercase tracking-wider font-semibold shadow-lg text-stone-900`}
         >
           {toast.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 shrink-0" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
           ) : (
-            <Check className="h-4 w-4 shrink-0" />
+            <Check className="h-4 w-4 shrink-0 text-emerald-600" />
           )}
           {toast.message}
           <button

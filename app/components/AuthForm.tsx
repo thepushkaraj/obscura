@@ -65,7 +65,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
     e.preventDefault();
     setError(null);
     setIsSubmitting(true);
-
+ 
     try {
       if (encryptionPassword.length < 8) {
         setError('Password must be at least 8 characters');
@@ -115,31 +115,31 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
   // ── Step 2a: Create Encryption Password (first-time) ──
   if (stage === 'needs_setup') {
     return (
-      <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
+      <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-            <KeyRound className="h-6 w-6" />
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+            <KeyRound className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold text-stone-900">
+          <h1 className="font-heading text-2xl font-normal text-stone-900">
             Create Encryption Password
           </h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-1.5 text-xs text-stone-500 font-sans">
             This password protects your notes — it&apos;s not your Google password.
           </p>
         </div>
 
         <form onSubmit={handleSetupEncryption} className="mt-6 space-y-4">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-            <div className="flex gap-3">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-              <p className="text-sm text-amber-900">
+          <div className="rounded border border-stone-200 bg-stone-50/50 px-4 py-3">
+            <div className="flex gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-stone-600" />
+              <p className="text-xs text-stone-600 leading-relaxed font-sans">
                 If you forget this password, your notes <strong>cannot be recovered</strong>.
               </p>
             </div>
           </div>
 
           <div>
-            <label htmlFor="encryptionPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
+            <label htmlFor="encryptionPassword" className="mb-1.5 block text-xs font-mono tracking-wider uppercase text-stone-500">
               Encryption Password
             </label>
             <div className="relative">
@@ -152,7 +152,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
                 placeholder="Min 8 characters"
                 required
                 minLength={8}
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 pr-12 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded border border-stone-200 bg-white px-3 py-2 pl-9 pr-12 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 outline-none transition-all font-mono"
               />
               <button
                 type="button"
@@ -165,7 +165,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           </div>
 
           <div>
-            <label htmlFor="confirmEncryptionPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
+            <label htmlFor="confirmEncryptionPassword" className="mb-1.5 block text-xs font-mono tracking-wider uppercase text-stone-500">
               Confirm Password
             </label>
             <div className="relative">
@@ -178,16 +178,16 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
                 placeholder="Re-enter password"
                 required
                 minLength={8}
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded border border-stone-200 bg-white px-3 py-2 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 outline-none transition-all font-mono"
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+            <div className="rounded border border-red-200 bg-red-50/50 px-4 py-3">
               <div className="flex gap-3">
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-                <p className="text-sm text-red-800">{error}</p>
+                <p className="text-xs text-red-800 font-sans">{error}</p>
               </div>
             </div>
           )}
@@ -195,16 +195,16 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded btn-codex-gold px-4 py-2.5 text-xs uppercase tracking-wider font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Setting up...
               </>
             ) : (
               <>
-                <ShieldCheck className="h-4 w-4" />
+                <ShieldCheck className="h-3.5 w-3.5" />
                 Create Vault
               </>
             )}
@@ -217,22 +217,22 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
   // ── Step 2b: Unlock Vault (returning user) ──
   if (stage === 'needs_unlock') {
     return (
-      <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
+      <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-900 text-white">
-            <Lock className="h-6 w-6" />
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+            <Lock className="h-5 w-5" />
           </div>
-          <h1 className="text-xl font-semibold text-stone-900">
+          <h1 className="font-heading text-2xl font-normal text-stone-900">
             Unlock Your Vault
           </h1>
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-1.5 text-xs text-stone-500 font-sans">
             Enter your encryption password to decrypt your notes
           </p>
         </div>
 
         <form onSubmit={handleUnlockVault} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="unlockPassword" className="mb-1.5 block text-sm font-medium text-stone-700">
+            <label htmlFor="unlockPassword" className="mb-1.5 block text-xs font-mono tracking-wider uppercase text-stone-500">
               Encryption Password
             </label>
             <div className="relative">
@@ -242,10 +242,10 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
                 type={showPassword ? 'text' : 'password'}
                 value={encryptionPassword}
                 onChange={(e) => setEncryptionPassword(e.target.value)}
-                placeholder="Enter your encryption password"
+                placeholder="Enter password..."
                 required
                 autoFocus
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 pl-10 pr-12 text-stone-900 placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded border border-stone-200 bg-white px-3 py-2 pl-9 pr-12 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 outline-none transition-all font-mono"
               />
               <button
                 type="button"
@@ -258,10 +258,10 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+            <div className="rounded border border-red-200 bg-red-50/50 px-4 py-3">
               <div className="flex gap-3">
                 <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-                <p className="text-sm text-red-800">{error}</p>
+                <p className="text-xs text-red-800 font-sans">{error}</p>
               </div>
             </div>
           )}
@@ -269,11 +269,11 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded btn-codex-gold px-4 py-2.5 text-xs uppercase tracking-wider font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Decrypting...
               </>
             ) : (
@@ -281,7 +281,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
             )}
           </button>
 
-          <p className="text-center text-xs text-stone-400">
+          <p className="text-center text-[10px] text-stone-400 font-sans">
             Your password never leaves your device
           </p>
         </form>
@@ -291,13 +291,13 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
 
   // ── Step 1: Google Sign-In ──
   return (
-    <div className="w-full rounded-2xl border border-stone-200 bg-white p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.45)] sm:p-8">
+    <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-900 text-white">
-          <Lock className="h-6 w-6" />
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+          <Lock className="h-5 w-5" />
         </div>
-        <h1 className="text-xl font-semibold text-stone-900">Obscura</h1>
-        <p className="mt-1 text-sm text-stone-500">
+        <h1 className="font-heading text-3xl font-normal text-stone-900">Obscura</h1>
+        <p className="mt-1 text-xs text-stone-500 font-sans">
           Zero-knowledge encrypted notes
         </p>
       </div>
@@ -307,27 +307,27 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={googleLoading}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 font-medium text-stone-700 transition-colors hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-300 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-3 rounded btn-codex-outline px-4 py-2.5 text-xs uppercase tracking-wider font-semibold disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           {googleLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <GoogleIcon className="h-5 w-5" />
+            <GoogleIcon className="h-4 w-4" />
           )}
           Continue with Google
         </button>
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+        <div className="mt-4 rounded border border-red-200 bg-red-50/50 px-4 py-3">
           <div className="flex gap-3">
             <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-            <p className="text-sm text-red-800">{error}</p>
+            <p className="text-xs text-red-800 font-sans">{error}</p>
           </div>
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-center gap-4 text-xs text-stone-400">
+      <div className="mt-6 flex items-center justify-center gap-4 text-[10.5px] text-stone-400 font-sans">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5" />
           End-to-end encrypted
