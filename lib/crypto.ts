@@ -14,11 +14,23 @@ const SALT_LENGTH = 16;
 const IV_LENGTH = 12;
 const MASTER_KEY_LENGTH = 32; // 256 bits
 
+export function ensureWebCrypto(): void {
+  if (!crypto?.subtle) {
+    throw new Error(
+      "Web Crypto API is not available. Obscura requires a secure context (HTTPS or localhost) and a modern browser."
+    );
+  }
+}
+
 /**
  * Convert ArrayBuffer to Base64 string
  */
-export function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
+export function arrayBufferToBase64(buffer: ArrayBuffer | ArrayBufferView): string {
+  const bytes = new Uint8Array(
+    buffer instanceof ArrayBuffer ? buffer : buffer.buffer,
+    buffer instanceof ArrayBuffer ? 0 : buffer.byteOffset,
+    buffer.byteLength
+  );
   let binary = "";
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -42,8 +54,9 @@ export function base64ToArrayBuffer(base64: string): ArrayBuffer {
  * Generate a random salt for PBKDF2
  */
 export function generateSalt(): string {
+  ensureWebCrypto();
   const salt = crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
-  return arrayBufferToBase64(salt.buffer);
+  return arrayBufferToBase64(salt);
 }
 
 /**
@@ -60,6 +73,7 @@ export async function deriveKeyFromPassword(
   password: string,
   salt: string,
 ): Promise<CryptoKey> {
+  ensureWebCrypto();
   const encoder = new TextEncoder();
   const passwordBuffer = encoder.encode(password);
   const saltBuffer = base64ToArrayBuffer(salt);
@@ -110,7 +124,7 @@ export async function encryptMasterKey(
   combined.set(iv);
   combined.set(new Uint8Array(encryptedKey), iv.length);
 
-  return arrayBufferToBase64(combined.buffer as ArrayBuffer);
+  return arrayBufferToBase64(combined);
 }
 
 /**
@@ -141,6 +155,7 @@ export async function decryptMasterKey(
 export async function importMasterKey(
   masterKeyBytes: Uint8Array,
 ): Promise<CryptoKey> {
+  ensureWebCrypto();
   return crypto.subtle.importKey(
     "raw",
     masterKeyBytes.buffer as ArrayBuffer,
@@ -157,6 +172,7 @@ export async function encryptNote(
   content: string,
   masterKey: CryptoKey,
 ): Promise<string> {
+  ensureWebCrypto();
   const encoder = new TextEncoder();
   const contentBuffer = encoder.encode(content);
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
@@ -172,7 +188,7 @@ export async function encryptNote(
   combined.set(iv);
   combined.set(new Uint8Array(encryptedContent), iv.length);
 
-  return arrayBufferToBase64(combined.buffer);
+  return arrayBufferToBase64(combined);
 }
 
 /**
@@ -182,6 +198,7 @@ export async function decryptNote(
   encryptedContent: string,
   masterKey: CryptoKey,
 ): Promise<string> {
+  ensureWebCrypto();
   const combined = new Uint8Array(base64ToArrayBuffer(encryptedContent));
 
   // Extract IV and encrypted data

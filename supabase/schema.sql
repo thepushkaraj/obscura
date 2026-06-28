@@ -1,9 +1,6 @@
 -- Obscura Database Schema
 -- Run this in your Supabase SQL Editor
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Users Profile Table
 -- Stores encryption metadata per user (never plaintext keys)
 CREATE TABLE users_profile (
@@ -16,7 +13,7 @@ CREATE TABLE users_profile (
 -- Notes Table
 -- Stores only encrypted note content
 CREATE TABLE notes (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   encrypted_content TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

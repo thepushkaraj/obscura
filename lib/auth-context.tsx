@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase, UserProfile } from './supabase';
 import {
@@ -36,6 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [masterKey, setMasterKey] = useState<CryptoKey | null>(null);
   const [stage, setStage] = useState<AuthStage>('loading');
+  
+  const stageRef = useRef<AuthStage>('loading');
+  const syncStage = useCallback((next: AuthStage) => {
+    stageRef.current = next;
+    setStage(next);
+  }, []);
 
   // Check if user has an encryption profile
   const checkEncryptionProfile = useCallback(async (userId: string): Promise<boolean> => {
@@ -59,29 +65,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (session?.user) {
         const hasProfile = await checkEncryptionProfile(session.user.id);
-        setStage(hasProfile ? 'needs_unlock' : 'needs_setup');
+        syncStage(hasProfile ? 'needs_unlock' : 'needs_setup');
       } else {
-        setStage('unauthenticated');
+        syncStage('unauthenticated');
       }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
 
         if (event === 'SIGNED_OUT') {
           setMasterKey(null);
-          setStage('unauthenticated');
+          syncStage('unauthenticated');
         } else if (event === 'SIGNED_IN' && session?.user) {
-          const hasProfile = await checkEncryptionProfile(session.user.id);
-          setStage(hasProfile ? 'needs_unlock' : 'needs_setup');
+          if (stageRef.current === 'ready') return;
+          checkEncryptionProfile(session.user.id).then((hasProfile) => {
+            syncStage(hasProfile ? 'needs_unlock' : 'needs_setup');
+          }).catch((err) => {
+            console.error('Failed to check encryption profile:', err);
+            syncStage('unauthenticated');
+          });
         }
       }
     );
 
     return () => subscription.unsubscribe();
-  }, [checkEncryptionProfile]);
+  }, [checkEncryptionProfile, syncStage]);
 
   /**
    * Sign in with Google OAuth
@@ -135,13 +146,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const importedKey = await importMasterKey(masterKeyBytes);
       masterKeyBytes.fill(0); // Zero out raw key material from memory
       setMasterKey(importedKey);
-      setStage('ready');
+      syncStage('ready');
 
       return { error: null };
     } catch (err) {
       return { error: err as Error };
     }
-  }, [user]);
+  }, [user, syncStage]);
 
   /**
    * Unlock vault with encryption password
@@ -175,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const importedKey = await importMasterKey(masterKeyBytes);
         masterKeyBytes.fill(0);
         setMasterKey(importedKey);
-        setStage('ready');
+        syncStage('ready');
       } catch {
         return { error: new Error('Incorrect encryption password') };
       }
@@ -184,16 +195,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       return { error: err as Error };
     }
-  }, [user]);
+  }, [user, syncStage]);
 
   /**
    * Sign out and clear master key from memory
    */
   const signOut = useCallback(async () => {
     setMasterKey(null);
-    setStage('unauthenticated');
+    syncStage('unauthenticated');
     await supabase.auth.signOut();
-  }, []);
+  }, [syncStage]);
 
   const value: AuthContextType = {
     user,

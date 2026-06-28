@@ -54,42 +54,6 @@ export async function fetchNotes(masterKey: CryptoKey): Promise<DecryptedNote[]>
 }
 
 /**
- * Fetch a single note and decrypt it
- */
-export async function fetchNote(
-  noteId: string,
-  masterKey: CryptoKey
-): Promise<DecryptedNote | null> {
-  const { data, error } = await supabase
-    .from('notes')
-    .select('*')
-    .eq('id', noteId)
-    .single();
-
-  if (error) {
-    throw new Error(`Failed to fetch note: ${error.message}`);
-  }
-
-  if (!data) {
-    return null;
-  }
-
-  const note = data as Note;
-
-  try {
-    const decryptedContent = await decryptNote(note.encrypted_content, masterKey);
-    return {
-      id: note.id,
-      content: JSON.parse(decryptedContent),
-      created_at: note.created_at,
-      updated_at: note.updated_at,
-    };
-  } catch {
-    throw new Error('Failed to decrypt note');
-  }
-}
-
-/**
  * Create a new encrypted note
  */
 export async function createNote(

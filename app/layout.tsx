@@ -13,6 +13,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Obscura - Zero-Knowledge Encrypted Notes",
   description: "A simple, self-hostable, zero-knowledge encrypted block-style notes application. Your thoughts, truly private.",

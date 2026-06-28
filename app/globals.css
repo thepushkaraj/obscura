@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-/* :root {
-  --background: #08080a;
-  --foreground: #ffffff;
-} */
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -152,7 +147,6 @@ body {
   border-radius: 10px;
 }
 
-.auth-shell,
 .dashboard-shell {
   font-family: var(--font-dash-body), var(--font-auth-body), var(--font-sans),
     system-ui, -apple-system, sans-serif;
@@ -162,8 +156,6 @@ body {
   min-width: 0;
 }
 
-.auth-shell h1,
-.auth-shell h2,
 .dashboard-shell h1,
 .dashboard-shell h2,
 .dashboard-shell h3 {
@@ -284,26 +276,6 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes typing-cursor {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-14px);
   }
 }
 

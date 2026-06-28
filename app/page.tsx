@@ -1,7 +1,6 @@
 import { ArrowRight, Check, Github, Lock, Shield, Zap } from "lucide-react";
 import { Sora, Manrope, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
-import { EncryptionDemo } from "./components/EncryptionDemo";
 import { Reveal } from "./components/Reveal";
 
 const heading = Sora({
@@ -60,7 +59,7 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-100/40 via-stone-50/20 to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
 
-        <div className="relative mx-auto w-full max-w-6xl px-6">
+        <div className="relative mx-auto w-full max-w-6xl px-3 md:px-6">
           {/* Centered headline */}
           <div className="mx-auto max-w-4xl text-center">
             <div className="motion-safe:animate-[fade-in_0.5s_ease-out_both] inline-flex items-center gap-2 rounded-full border border-stone-200/50 bg-white/50 px-4 py-1.5 text-[13px] font-medium text-stone-600 shadow-sm backdrop-blur-md">
@@ -68,7 +67,7 @@ export default function Home() {
               Zero-knowledge encryption, right in your browser
             </div>
 
-            <h1 className="motion-safe:animate-[fade-in-up_0.6s_ease-out_0.1s_both] mt-8 font-[var(--font-heading)] text-5xl font-extrabold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl md:text-7xl">
+            <h1 className="motion-safe:animate-[fade-in-up_0.6s_ease-out_0.1s_both] mt-8 font-[var(--font-heading)] text-5xl md:text-5xl font-extrabold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl md:text-7xl">
               Your thoughts, <br className="hidden sm:block" />
               <span className="relative whitespace-nowrap">
                 <span className="relative z-10 bg-gradient-to-br from-stone-900 via-stone-700 to-stone-800 bg-clip-text text-transparent">cryptographically</span>
@@ -102,18 +101,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Hero visual — the app itself */}
-          {/* <div className="motion-safe:animate-[fade-in-up_0.8s_ease-out_0.5s_both] relative mx-auto mt-16 max-w-4xl pb-10">
-            <div className="absolute -inset-1 rounded-[2rem] bg-gradient-to-b from-amber-200/30 to-transparent blur-xl" />
-            <div className="relative rounded-2xl border border-stone-200/60 bg-white/40 p-2 shadow-2xl shadow-stone-200/50 backdrop-blur-xl">
-              <div className="rounded-xl border border-stone-200/50 bg-white overflow-hidden">
-                <EncryptionDemo />
-              </div>
-            </div>
-            <p className="mt-6 text-center font-[var(--font-mono)] text-[11px] font-medium tracking-widest text-stone-400">
-              ↑ LIVE — NOTES ENCRYPT AND DECRYPT IN REAL TIME
-            </p>
-          </div> */}
+
         </div>
       </section>
 
@@ -133,17 +121,14 @@ export default function Home() {
                     </div>
                     <div className="mt-8 rounded-2xl border border-stone-200/50 bg-white p-6 shadow-sm">
                       <p className="text-[18px] font-bold leading-snug text-stone-800">
-                        Project Northstar — Q3 Plan
+                        Project Obscura — Q3 Plan
                       </p>
                       <p className="mt-3 text-[15px] leading-relaxed text-stone-600">
                         We&apos;re betting everything on the privacy angle.
                         Competitors won&apos;t match our encryption model because it
                         requires giving up server-side access.
                       </p>
-                      {/* <div className="mt-5 space-y-2 text-[14px] text-stone-500">
-                        <p className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500"/> Ship Argon2id key derivation by August</p>
-                        <p className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-500"/> Kill the analytics pipeline entirely</p>
-                      </div> */}
+
                     </div>
                   </div>
                 </div>
