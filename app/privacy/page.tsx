@@ -1,14 +1,14 @@
 "use client";
 import { Check } from "lucide-react";
-import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 
 // Typography
-const heading = Cormorant_Garamond({
+const heading = Fraunces({
   subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-heading-cg",
+  axes: ["opsz", "SOFT", "WONK"],
   style: ["normal", "italic"],
 });
 
@@ -20,7 +20,7 @@ const body = Plus_Jakarta_Sans({
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-mono-jb",
   weight: ["400", "500", "600"],
 });
 
@@ -61,30 +61,15 @@ export default function PrivacyPolicy() {
             <p>
               Because our goal is to maximize user privacy, we minimize the data we collect to the minimum necessary to provide the service:
             </p>
-            <ul className="space-y-3 pl-2">
-              <li className="flex items-start gap-3">
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100/80 border border-emerald-200 text-codex-emerald mt-0.5">
-                  <Check className="h-3 w-3" />
-                </div>
-                <span>
-                  <strong>Account Information:</strong> When you register using Google OAuth, we receive your email address, full name, and profile picture. This is used solely to identify your account and associate it with your encrypted database rows.
-                </span>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>
+                <strong>Account Information:</strong> When you register using Google OAuth, we receive your email address, full name, and profile picture. This is used solely to identify your account and associate it with your encrypted database rows.
               </li>
-              <li className="flex items-start gap-3">
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100/80 border border-emerald-200 text-codex-emerald mt-0.5">
-                  <Check className="h-3 w-3" />
-                </div>
-                <span>
-                  <strong>Cryptographic Master Key Salt:</strong> To perform local key derivation (PBKDF2), we generate a unique, cryptographically secure random salt for your account and store it in our database. This salt is public knowledge but is crucial for local password processing.
-                </span>
+              <li>
+                <strong>Cryptographic Master Key Salt:</strong> To perform local key derivation (PBKDF2), we generate a unique, cryptographically secure random salt for your account and store it in our database. This salt is public knowledge but is crucial for local password processing.
               </li>
-              <li className="flex items-start gap-3">
-                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100/80 border border-emerald-200 text-codex-emerald mt-0.5">
-                  <Check className="h-3 w-3" />
-                </div>
-                <span>
-                  <strong>Encrypted Content:</strong> We store encrypted note payloads (ciphertext), initialization vectors (IVs), and your encrypted master key. None of these elements contain plaintext data.
-                </span>
+              <li>
+                <strong>Encrypted Content:</strong> We store encrypted note payloads (ciphertext), initialization vectors (IVs), and your encrypted master key. None of these elements contain plaintext data.
               </li>
             </ul>
             <p className="mt-4">

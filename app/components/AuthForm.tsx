@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import Link from 'next/link';
 
 interface AuthFormProps {
   onSuccess?: () => void;
@@ -117,14 +118,14 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
     return (
       <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-white shadow-sm text-codex-gold">
             <KeyRound className="h-5 w-5" />
           </div>
           <h1 className="font-heading text-2xl font-normal text-stone-900">
             Create Encryption Password
           </h1>
           <p className="mt-1.5 text-xs text-stone-500 font-sans">
-            This password protects your notes — it&apos;s not your Google password.
+            This password protects your notes: it&apos;s not your Google password.
           </p>
         </div>
 
@@ -219,7 +220,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
     return (
       <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-white shadow-sm text-codex-gold">
             <Lock className="h-5 w-5" />
           </div>
           <h1 className="font-heading text-2xl font-normal text-stone-900">
@@ -293,7 +294,7 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
   return (
     <div className="w-full rounded border border-stone-200 bg-white p-6 sm:p-8">
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-stone-50 text-stone-700">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded border border-stone-200 bg-white shadow-sm text-codex-gold">
           <Lock className="h-5 w-5" />
         </div>
         <h1 className="font-heading text-3xl font-normal text-stone-900">Obscura</h1>
@@ -326,6 +327,17 @@ export default function AuthForm({ onSuccess }: AuthFormProps) {
           </div>
         </div>
       )}
+
+      <p className="mt-5 text-center text-[10.5px] text-stone-400 font-sans leading-relaxed">
+        By proceeding, you agree to our{" "}
+        <Link href="/terms" className="underline hover:text-stone-600 transition-colors">
+          Terms &amp; Conditions
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline hover:text-stone-600 transition-colors">
+          Privacy Policy
+        </Link>.
+      </p>
 
       <div className="mt-6 flex items-center justify-center gap-4 text-[10.5px] text-stone-400 font-sans">
         <span className="flex items-center gap-1.5">

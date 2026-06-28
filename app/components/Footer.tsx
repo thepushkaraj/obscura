@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Shield, Github } from "lucide-react";
+import { Lock, Github } from "lucide-react";
 
 export function Footer() {
   return (
@@ -7,9 +7,9 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-6 px-6 sm:flex-row text-[12px] text-codex-muted">
         <div className="flex items-center gap-2">
           <div className="flex h-6 w-6 items-center justify-center rounded border border-stone-200 bg-white shadow-sm">
-            <Shield className="h-3.5 w-3.5 text-codex-gold" />
+            <Lock className="h-3.5 w-3.5 text-codex-gold" />
           </div>
-          <span className="font-mono font-semibold text-stone-800 uppercase tracking-wider">Obscura</span>
+          <span className="font-heading text-sm font-normal tracking-tight text-stone-800 leading-none">Obscura</span>
         </div>
         <span className="font-sans text-stone-400 text-center sm:text-left">
           Privacy enforced by cryptography.

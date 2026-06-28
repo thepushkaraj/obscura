@@ -1,13 +1,13 @@
 "use client";
-import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 
 // Typography
-const heading = Cormorant_Garamond({
+const heading = Fraunces({
   subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-heading-cg",
+  axes: ["opsz", "SOFT", "WONK"],
   style: ["normal", "italic"],
 });
 
@@ -19,7 +19,7 @@ const body = Plus_Jakarta_Sans({
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-mono-jb",
   weight: ["400", "500", "600"],
 });
 
@@ -45,7 +45,7 @@ export default function TermsAndConditions() {
           </p>
         </div>
 
-        <blockquote className="border-l-2 border-amber-600 pl-6 my-12 italic text-amber-800/90 font-sans max-w-3xl">
+        <blockquote className="border-l-2 border-stone-300 pl-6 my-12 text-stone-600 font-sans max-w-3xl">
           <strong>Crucial Notice on Password Recovery:</strong> Obscura runs a zero-knowledge database. Because we never transmit or store your plaintext encryption password or master key, we cannot recover your account or retrieve your data if you forget your password. If you lose your password, your notes are cryptographically locked forever. We have no mechanism to unlock them.
         </blockquote>
 
@@ -143,7 +143,7 @@ export default function TermsAndConditions() {
             <h2 className="font-heading text-2xl font-normal text-codex-text">
               6. Disclaimer of Warranties
             </h2>
-            <p className="italic font-medium">
+            <p>
               THE SERVICE IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE,&quot; WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
             </p>
             <p>
@@ -156,7 +156,7 @@ export default function TermsAndConditions() {
             <h2 className="font-heading text-2xl font-normal text-codex-text">
               7. Limitation of Liability
             </h2>
-            <p className="italic font-medium">
+            <p>
               IN NO EVENT SHALL THE DEVELOPERS, MAINTAINERS, OR CONTRIBUTORS OF OBSCURA BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SERVICE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             </p>
           </section>

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { Shield, Github } from "lucide-react";
+import { Lock, Github } from "lucide-react";
 
 export function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-stone-200/60 bg-[#fafaf9]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
-        <Link href="/" className="flex items-center gap-2 group">
+        <Link href="/" className="flex items-center gap-2.5 group">
           <div className="flex h-7 w-7 items-center justify-center rounded border border-stone-200 bg-white">
-            <Shield className="h-3.5 w-3.5 text-codex-gold" />
+            <Lock className="h-3.5 w-3.5 text-codex-gold" />
           </div>
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-codex-text">
+          <span className="font-heading text-lg font-normal tracking-tight text-codex-text leading-none">
             Obscura
           </span>
         </Link>

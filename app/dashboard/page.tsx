@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { useAuth } from '@/lib/auth-context';
 import {
   fetchNotes,
@@ -28,16 +28,16 @@ import {
   DecryptedNote,
 } from '@/lib/notes';
 
-const heading = Cormorant_Garamond({
+const heading = Fraunces({
   subsets: ['latin'],
-  variable: '--font-dash-heading',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-heading-cg',
+  axes: ['opsz', 'SOFT', 'WONK'],
   style: ['normal', 'italic'],
 });
 
 const body = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-dash-body',
+  variable: '--font-body',
   weight: ['300', '400', '500', '600', '700', '800'],
 });
 
@@ -335,7 +335,7 @@ export default function Dashboard() {
                 <Lock className="h-3.5 w-3.5 text-codex-gold" />
               </div>
               <div>
-                <p className="font-[var(--font-dash-heading)] text-base font-normal tracking-tight leading-none">
+                <p className="font-heading text-base font-normal tracking-tight leading-none">
                   Obscura
                 </p>
                 <p className="text-[10px] text-stone-500 font-mono tracking-wider uppercase mt-1">Encrypted Workspace</p>
@@ -474,7 +474,7 @@ export default function Dashboard() {
             <div className="hidden h-16 items-center justify-between gap-3 px-4 md:flex md:px-8">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-[var(--font-dash-heading)] text-xl font-normal tracking-tight text-stone-900">
+                  <p className="truncate font-heading text-xl font-normal tracking-tight text-stone-900">
                     {activeNote?.title || 'Select a note'}
                   </p>
                   {pendingChanges && (
@@ -516,7 +516,7 @@ export default function Dashboard() {
                 </button>
 
                 <div className="min-w-0">
-                  <p className="truncate font-[var(--font-dash-heading)] text-[1.12rem] font-normal leading-[1.2] tracking-tight text-stone-900">
+                  <p className="truncate font-heading text-[1.12rem] font-normal leading-[1.2] tracking-tight text-stone-900">
                     {activeNote?.title || 'Select a note'}
                   </p>
                   {pendingChanges && (

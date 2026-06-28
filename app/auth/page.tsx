@@ -6,12 +6,12 @@ import { useAuth } from '@/lib/auth-context';
 import AuthForm from '../components/AuthForm';
 import Link from 'next/link';
 import { ArrowLeft, LogOut } from 'lucide-react';
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 
-const heading = Cormorant_Garamond({
+const heading = Fraunces({
   subsets: ['latin'],
-  variable: '--font-auth-heading',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-heading-cg',
+  axes: ['opsz', 'SOFT', 'WONK'],
   style: ['normal', 'italic'],
 });
 
