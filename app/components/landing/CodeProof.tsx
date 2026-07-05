@@ -81,7 +81,7 @@ export function CodeProof() {
                   <span className="text-[#8c6b30]">await</span>{" "}
                   crypto.subtle.encrypt(
                   {"\n    "}{"{"} name:{" "}
-                  <span className="text-emerald-700">"AES-GCM"</span>, iv {"}"},
+                  <span className="text-emerald-700">&quot;AES-GCM&quot;</span>, iv {"}"},
                   {"\n    "}masterKey,
                   {"\n    "}encoded
                   {"\n  "});

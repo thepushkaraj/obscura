@@ -21,6 +21,15 @@ export default function Editor({ onChange, data, readOnly = false, noteId }: Edi
   const holderRef = useRef<HTMLDivElement>(null);
   const isReady = useRef(false);
   const currentNoteId = useRef<string | undefined>(noteId);
+  const onChangeRef = useRef(onChange);
+  const dataRef = useRef(data);
+  const readOnlyRef = useRef(readOnly);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    dataRef.current = data;
+    readOnlyRef.current = readOnly;
+  }, [onChange, data, readOnly]);
 
   useEffect(() => {
     // Only reinitialize if the note ID changes (switching notes)
@@ -78,7 +87,7 @@ export default function Editor({ onChange, data, readOnly = false, noteId }: Edi
           },
         },
       },
-      data: data || {
+      data: dataRef.current || {
         blocks: [
           {
             type: 'header',
@@ -97,14 +106,14 @@ export default function Editor({ onChange, data, readOnly = false, noteId }: Edi
       },
       placeholder: "Start writing or type '/' for commands...",
       autofocus: shouldReinitialize,
-      readOnly,
+      readOnly: readOnlyRef.current,
       onReady: () => {
         isReady.current = true;
       },
       onChange: async () => {
-        if (editorRef.current && onChange && isReady.current) {
+        if (editorRef.current && onChangeRef.current && isReady.current) {
           const outputData = await editorRef.current.save();
-          onChange(outputData);
+          onChangeRef.current(outputData);
         }
       },
     });
@@ -118,7 +127,7 @@ export default function Editor({ onChange, data, readOnly = false, noteId }: Edi
         isReady.current = false;
       }
     };
-  }, [noteId]); // Only depend on noteId, not data or onChange
+  }, [noteId]);
 
   return (
     <div

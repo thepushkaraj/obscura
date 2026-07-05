@@ -1,5 +1,4 @@
 "use client";
-import { Check } from "lucide-react";
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";

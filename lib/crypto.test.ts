@@ -55,14 +55,12 @@ describe('encryption key hierarchy', () => {
   let salt: string;
   let masterKeyBytes: Uint8Array;
   let encryptedMasterKey: string;
-  let masterKey: CryptoKey;
 
   beforeAll(async () => {
     const signup = await generateEncryptionKeysForSignup(password);
     salt = signup.salt;
     masterKeyBytes = signup.masterKeyBytes;
     encryptedMasterKey = signup.encryptedMasterKey;
-    masterKey = await importMasterKey(masterKeyBytes);
   });
 
   it('signup produces storable encryption artifacts', () => {
